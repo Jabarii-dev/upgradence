@@ -2,7 +2,7 @@
 
 [Run the public dashboard](https://upgradence-dashboard.vercel.app) · [Shop draft](https://github.com/Jabarii-dev/upgradence-demo-shop/pull/1) · [Reading-list draft](https://github.com/Jabarii-dev/upgradence/pull/1)
 
-Upgradence checks Express 4 to 5 migrations against original tests and independently observed HTTP and SQLite behavior. The dashboard runs fresh requests against two prepared pairs of applications. The full migration worker uses Docker locally or on [read-only GitHub Actions](https://github.com/Jabarii-dev/upgradence/actions/workflows/verify.yml). Publication is a separate local operator action.
+Upgradence checks Express 4 to 5 migrations against original tests and independently observed HTTP and SQLite behavior. [Connect GitHub](https://upgradence-dashboard.vercel.app/connect) to run the migration in temporary Vercel sandboxes on a selected personal public repository. Review the evidence and explicitly authorize a draft. See the [workspace guide](dashboard/README.md) or [try the demos](https://upgradence-dashboard.vercel.app/examples). The CLI and read-only Actions workflow use Docker and a separate operator publisher.
 
 ## Reproduce the two examples
 
@@ -45,7 +45,7 @@ Start `npm run api` on loopback. The local operator API accepts shop or reading 
 Invoke-RestMethod http://127.0.0.1:3010/runs -Method Post -ContentType application/json -Headers @{'x-upgradence'='local-run'} -Body '{"project":"reading"}'
 ```
 
-For the public UI locally, run `npm ci`, `npm run build` and `npm start` inside dashboard. It includes the reviewed runtime samples, source edits and patches. The shop uses a Node SQLite adapter on Vercel. Live replay compares both versions to recorded Docker observations. It does not install arbitrary repositories, run a new model request or perform GitHub writes. An [anonymous health check](https://github.com/Jabarii-dev/upgradence/actions/runs/51668813129) exercises the page and both endpoints. To refresh bundled samples, download the two named Actions artifacts into .runs/ci-<run-id>, review their contents and run node prepare.mjs inside dashboard.
+For the demo replay UI locally, run `npm ci`, `npm run build` and `npm start` inside dashboard. It includes the reviewed runtime samples, source edits and patches. The shop uses a Node SQLite adapter on Vercel. Live replay compares both versions to recorded Docker observations. It does not install arbitrary repositories, run a new model request or perform GitHub writes. An [anonymous health check](https://github.com/Jabarii-dev/upgradence/actions/runs/51668813129) exercises the page and both endpoints. To refresh bundled samples, download the two named Actions artifacts into .runs/ci-<run-id>, review their contents and run node prepare.mjs inside dashboard.
 
 ## Trusted draft publisher
 
@@ -58,4 +58,3 @@ npm run draft -- OWNER/REPO ACTIONS_RUN_ID reading LOCAL_RUN_UUID
 The publisher checks the workflow identity and result, revision, manifest, profile, exact patch, local observations and staged file list in an isolated checkout. It refuses changed main branches. Only after explicit human authorization append `--publish PATCH_SHA256` using the reviewed preview hash. This pushes one new branch and opens a draft. A failed PR request can leave a branch behind. There is no merge or deployment step. Actions never receives publisher credentials.
 
 The earlier shop-only benchmark, reference control and dossier remain available under shop:legacy, benchmark and review. Historical IDs are isolated in profiles/shop-history.json. They are not required by the configurable migration command. See the [Express migration guide](https://expressjs.com/en/guide/migrating-5/) and [official codemod recipe](https://github.com/expressjs/codemod/blob/main/codemods/v5-migration-recipe/README.md).
-

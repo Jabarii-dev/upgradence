@@ -15,7 +15,8 @@ jobs:
           const home=await fetch(url)
           console.log(home.status, home.url)
           assert.equal(home.status,200)
-          assert((await home.text()).includes('Run live replay'))
+          assert((await home.text()).includes('Your repositories'))
+          assert((await (await fetch(url+'/examples')).text()).includes('Run live replay'))
           for(const [project,count] of [['reading',8],['shop',14],['invalid',0]]){
             const response=await fetch(url+'/api/replay?project='+project,{method:'POST'})
             console.log(project,response.status)
