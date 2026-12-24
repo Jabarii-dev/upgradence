@@ -1,0 +1,30 @@
+name: Check public dashboard
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  public-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify anonymous page and both replay endpoints
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          const url='https://upgradence-dashboard.vercel.app'
+          const home=await fetch(url)
+          console.log(home.status, home.url)
+          assert.equal(home.status,200)
+          assert((await home.text()).includes('Run live replay'))
+          for(const [project,count] of [['reading',8],['shop',14],['invalid',0]]){
+            const response=await fetch(url+'/api/replay?project='+project,{method:'POST'})
+            console.log(project,response.status)
+            assert.equal(response.status,count?200:400)
+            if(!count) continue
+            const result=await response.json()
+            console.log(result.verdict,result.cases.length,result.ms,result.cases.filter(c=>!c.match).map(c=>c.name))
+            assert.equal(result.verdict,'PASS')
+            assert.equal(result.cases.length,count)
+            assert(result.cases.every(c=>c.match))
+          }
+          NODE
