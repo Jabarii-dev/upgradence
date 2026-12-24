@@ -1,0 +1,27 @@
+{
+  "name": "upgradence",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "migrate": "node --experimental-strip-types engine/run.mts",
+    "test": "node --experimental-strip-types --test engine/test.mts",
+    "trace": "node --experimental-strip-types engine/trace.mts",
+    "api": "node --experimental-strip-types engine/api.mts",
+    "typecheck": "tsc --module nodenext --target es2022 --strict --noEmit --skipLibCheck --allowImportingTsExtensions engine/run.mts engine/test.mts engine/trace.mts engine/benchmark.mts engine/diagnose.mts engine/review.mts engine/publish.mts",
+    "benchmark": "node --experimental-strip-types engine/benchmark.mts",
+    "diagnose": "node --experimental-strip-types engine/diagnose.mts",
+    "review": "node --experimental-strip-types engine/review.mts",
+    "preview": "node --experimental-strip-types engine/publish.mts"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "3.0.156",
+    "ai": "6.0.353",
+    "express": "5.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}
