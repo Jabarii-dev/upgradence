@@ -1,0 +1,87 @@
+{
+  "root": "fixtures/reading",
+  "source": "lib/routes.cjs",
+  "entry": "index.cjs",
+  "database": "LIBRARY_FILE",
+  "tables": [
+    "books"
+  ],
+  "cases": [
+    {
+      "name": "catalog",
+      "expected": 200,
+      "request": {
+        "method": "GET",
+        "path": "/books",
+        "type": null
+      }
+    },
+    {
+      "name": "create",
+      "expected": 201,
+      "request": {
+        "method": "POST",
+        "path": "/books",
+        "body": "{\"book\":{\"title\":\"Beloved\"}}",
+        "type": "application/json"
+      }
+    },
+    {
+      "name": "nested",
+      "expected": 201,
+      "request": {
+        "method": "POST",
+        "path": "/books",
+        "body": "book[title]=Sula",
+        "type": "application/x-www-form-urlencoded"
+      }
+    },
+    {
+      "name": "empty",
+      "expected": 422,
+      "request": {
+        "method": "POST",
+        "path": "/books",
+        "type": null
+      }
+    },
+    {
+      "name": "unparsed",
+      "expected": 422,
+      "request": {
+        "method": "POST",
+        "path": "/books",
+        "body": "raw",
+        "type": "text/plain"
+      }
+    },
+    {
+      "name": "duplicate",
+      "expected": 409,
+      "request": {
+        "method": "POST",
+        "path": "/books",
+        "body": "{\"book\":{\"title\":\"Dune\"}}",
+        "type": "application/json"
+      }
+    },
+    {
+      "name": "delete",
+      "expected": 204,
+      "request": {
+        "method": "DELETE",
+        "path": "/books/1",
+        "type": null
+      }
+    },
+    {
+      "name": "missing",
+      "expected": 404,
+      "request": {
+        "method": "DELETE",
+        "path": "/books/7",
+        "type": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const {once}=require('node:events')
+const library=require('../lib/routes.cjs')
+test('save, list and remove a book',async t=>{
+  const server=library().listen(0,'127.0.0.1')
+  t.after(()=>server.close())
+  await once(server,'listening')
+  const url='http://127.0.0.1:'+server.address().port+'/books'
+  const result=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({book:{title:'Beloved'}})})
+  assert.equal(result.status,201)
+  assert.deepEqual(await result.json(),{id:2,title:'Beloved'})
+  assert.equal((await (await fetch(url)).json()).length,2)
+  assert.equal((await fetch(url+'/2',{method:'DELETE'})).status,204)
+  assert.deepEqual(await (await fetch(url)).json(),[{id:1,title:'Dune'}])
+})

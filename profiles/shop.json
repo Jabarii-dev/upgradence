@@ -1,0 +1,161 @@
+{
+  "root": "fixtures/shop",
+  "source": "src/app.ts",
+  "entry": "dist/server.js",
+  "database": "SHOP_DB",
+  "tables": [
+    "products",
+    "orders"
+  ],
+  "testJwt": "upgradence-local-fixture-only",
+  "cases": [
+    {
+      "name": "catalog",
+      "request": {
+        "method": "GET",
+        "path": "/products",
+        "type": null,
+        "user": "alice"
+      },
+      "expected": 200
+    },
+    {
+      "name": "json",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "body": "{\"item\":{\"productId\":1,\"qty\":2}}",
+        "type": "application/json",
+        "user": "alice"
+      },
+      "expected": 201
+    },
+    {
+      "name": "nested",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "body": "item[productId]=1&item[qty]=2",
+        "type": "application/x-www-form-urlencoded",
+        "user": "alice"
+      },
+      "expected": 201
+    },
+    {
+      "name": "empty",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "type": null,
+        "user": "alice"
+      },
+      "expected": 400
+    },
+    {
+      "name": "unparsed",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "body": "{\"item\":{\"productId\":1,\"qty\":2}}",
+        "type": "text/plain",
+        "user": "alice"
+      },
+      "expected": 400
+    },
+    {
+      "name": "zero",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "body": "{\"item\":{\"productId\":1,\"qty\":0}}",
+        "type": "application/json",
+        "user": "alice"
+      },
+      "expected": 400
+    },
+    {
+      "name": "negative",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "body": "{\"item\":{\"productId\":1,\"qty\":-1}}",
+        "type": "application/json",
+        "user": "alice"
+      },
+      "expected": 400
+    },
+    {
+      "name": "fraction",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "body": "{\"item\":{\"productId\":1,\"qty\":1.5}}",
+        "type": "application/json",
+        "user": "alice"
+      },
+      "expected": 400
+    },
+    {
+      "name": "shortage",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "body": "{\"item\":{\"productId\":1,\"qty\":9}}",
+        "type": "application/json",
+        "user": "alice"
+      },
+      "expected": 409
+    },
+    {
+      "name": "anonymous",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "body": "{\"item\":{\"productId\":1,\"qty\":1}}",
+        "type": "application/json",
+        "user": ""
+      },
+      "expected": 401
+    },
+    {
+      "name": "foreign read",
+      "request": {
+        "method": "GET",
+        "path": "/orders/1",
+        "type": null,
+        "user": "bob"
+      },
+      "expected": 404
+    },
+    {
+      "name": "foreign cancel",
+      "request": {
+        "method": "DELETE",
+        "path": "/orders/1",
+        "type": null,
+        "user": "bob"
+      },
+      "expected": 404
+    },
+    {
+      "name": "owner read",
+      "request": {
+        "method": "GET",
+        "path": "/orders/1",
+        "type": null,
+        "user": "alice"
+      },
+      "expected": 200
+    },
+    {
+      "name": "cancel",
+      "request": {
+        "method": "DELETE",
+        "path": "/orders/1",
+        "type": null,
+        "user": "alice"
+      },
+      "expected": 204
+    }
+  ]
+}
