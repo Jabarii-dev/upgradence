@@ -3,16 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "migrate": "node --experimental-strip-types engine/run.mts",
+    "migrate": "node --experimental-strip-types engine/project.mts",
     "test": "node --experimental-strip-types --test engine/test.mts",
     "trace": "node --experimental-strip-types engine/trace.mts",
     "api": "node --experimental-strip-types engine/api.mts",
-    "typecheck": "tsc --module nodenext --target es2022 --strict --noEmit --skipLibCheck --allowImportingTsExtensions engine/run.mts engine/test.mts engine/trace.mts engine/benchmark.mts engine/diagnose.mts engine/review.mts engine/publish.mts engine/project.mts",
+    "typecheck": "tsc --module nodenext --target es2022 --strict --noEmit --skipLibCheck --allowImportingTsExtensions engine/run.mts engine/test.mts engine/trace.mts engine/benchmark.mts engine/diagnose.mts engine/review.mts engine/publish.mts engine/project.mts engine/trusted-publisher.mts --resolveJsonModule",
     "benchmark": "node --experimental-strip-types engine/benchmark.mts",
     "diagnose": "node --experimental-strip-types engine/diagnose.mts",
     "review": "node --experimental-strip-types engine/review.mts",
     "preview": "node --experimental-strip-types engine/publish.mts",
-    "project": "node --experimental-strip-types engine/project.mts"
+    "project": "node --experimental-strip-types engine/project.mts",
+    "shop:legacy": "node --experimental-strip-types engine/run.mts",
+    "draft": "node --experimental-strip-types engine/trusted-publisher.mts"
   },
   "dependencies": {
     "@ai-sdk/google": "3.0.156",

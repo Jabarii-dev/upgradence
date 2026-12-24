@@ -2,9 +2,8 @@ import {changes} from './rules.mts'
 import {z} from 'zod'
 export const planSchema=z.object({changes:z.array(z.object({line:z.number(),issue:z.string(),action:z.string()}))})
 export const proposalFor=(file:string)=>z.object({file:z.literal(file),edits:z.array(z.object({line:z.number(),replacement:z.string()}))})
-export const patchSchema=proposalFor('src/app.ts')
 export class Rejected extends Error {}
-export function apply(source:string,proposal:z.infer<typeof patchSchema>) {
+export function apply(source:string,proposal:z.infer<ReturnType<typeof proposalFor>>) {
   const allowed=new Map(changes(source).map(e=>[e.line,e.replacement]))
   const lines=source.split('\n'),seen=new Set<number>()
   for(const {line,replacement} of proposal.edits) {

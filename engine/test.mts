@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {apply,patchSchema,Rejected} from './policy.mts'
+import {apply,proposalFor,Rejected} from './policy.mts'
 import {reference} from './reference.mts'
 import {compare} from '../verification/compare.mts'
 import {journal,transitions} from './state.mts'
@@ -9,6 +9,32 @@ import {api} from './api.mts'
 import {once} from 'node:events'
 import type {AddressInfo} from 'node:net'
 import {randomUUID} from 'node:crypto'
+import {profile,inspect} from './compat.mts'
+import {changes} from './rules.mts'
+
+test('moving and renaming the router changes discovery without editing policy',()=>{
+  const input='\n\n// header\n'+readFileSync('fixtures/reading/lib/routes.cjs','utf8').replaceAll('api.','router.')
+  const edits=changes(input)
+  const output=apply(input,{file:'lib/routes.cjs',edits})
+  assert.match(output,/router\.delete\(/)
+  assert.match(output,/\.status\(201\)\.json\(saved\)/)
+  assert.match(output,/req\.body \?\? \{\}/)
+  assert.deepEqual(changes(output),[])
+})
+test('compatibility rejects missing tests, stale locks, Express 5, traversal and duplicate probes',()=>{
+  const p=profile.parse(JSON.parse(readFileSync('profiles/reading.json','utf8')))
+  const files=new Map(['package.json','package-lock.json',p.source,'test/library.test.cjs'].map(f=>[f,readFileSync(p.root+'/'+f,'utf8')]))
+  assert.equal(inspect(p,files).cases,8)
+  for(const key of ['root','entry','source'])assert(!profile.safeParse({...p,[key]:'../outside'}).success)
+  assert.throws(()=>inspect({...p,cases:[p.cases[0],p.cases[0]]},files))
+  for(const f of ['package.json','package-lock.json']){
+    const other=new Map(files)
+    other.set(f,other.get(f)!.replaceAll('4.22.3','5.3.0'))
+    assert.throws(()=>inspect(p,other))
+  }
+  files.delete('test/library.test.cjs')
+  assert.throws(()=>inspect(p,files))
+})
 
 const source=readFileSync('fixtures/shop/src/app.ts','utf8')
 const patch=await reference.patch({},'')
@@ -20,7 +46,7 @@ test('control edits preserve protected code',()=>{
 })
 test('reject path changes and arbitrary instructions',()=>{
   for(const file of ['package.json','test/shop.test.ts','../src/app.ts'])
-    assert(!patchSchema.safeParse({...patch,file}).success)
+    assert(!proposalFor('src/app.ts').safeParse({...patch,file}).success)
   for(const edit of [{line:20,replacement:''},{line:19,replacement:'fetch("x")'},
     {line:50,replacement:'const item = req.body?.item\neval(x)'}])
     assert.throws(()=>apply(source,{...patch,edits:[edit]}),Rejected)

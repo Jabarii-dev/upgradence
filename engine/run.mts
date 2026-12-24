@@ -1,3 +1,4 @@
+import historyConfig from '../profiles/shop-history.json' with {type:'json'}
 import {randomUUID,createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
@@ -11,8 +12,8 @@ import {compare,validateBaseline,type Report} from '../verification/compare.mts'
 
 const id=randomUUID(),root='.runs/'+id
 const live=process.argv[2]==='--gemini'
-const baseline=process.argv[3]??'.runs/5f25038f-e1e0-463c-83c2-cff0c5d06288'
-const digest=process.argv[4]??'0daa9933311dfcfad30ab6bc1bcd841b7de5957e14699c7f16b844f32194cdfa'
+const baseline=process.argv[3]??historyConfig.baseline
+const digest=process.argv[4]??historyConfig.digest
 const vault=baseline+'/vault'
 const {move,record,close}=journal(id)
 const read=(p:string)=>readFileSync(p,'utf8')
@@ -24,7 +25,7 @@ async function migrate(){
   integrity(baseline,digest)
   const original:Report & {commit:string,express:string}=JSON.parse(read(vault+'/report.json'))
   validateBaseline(original)
-  assert.equal(original.commit,'762c7e04e42145adb8320fa52bb63e79dc9c5391')
+  assert.equal(original.commit,historyConfig.commit)
   assert.equal(original.express,'4.22.3')
   const source=read(vault+'/shop/src/app.ts')
   const image=provision()
@@ -33,7 +34,7 @@ async function migrate(){
   move('PLAN',{image,bumpPassed:bump.ok,target:'5.3.0'})
   const key=live?parseEnv(read('.env')).GEMINI_API_KEY:undefined
   if(live&&!key) throw Error('Missing Gemini key')
-  const agent=key?(await import('./agents.mts')).agents(key,source,record):reference
+  const agent=key?(await import('./agents.mts')).agents(key,source,record,historyConfig.source):reference
   const plan=await agent.plan(bump.log)
   save(root+'/plan.json',{allowedPaths:['src/app.ts'],...plan})
   let feedback=''

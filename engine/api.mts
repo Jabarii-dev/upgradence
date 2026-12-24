@@ -2,15 +2,39 @@ import express from 'express'
 import {DatabaseSync} from 'node:sqlite'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
+import {randomUUID} from 'node:crypto'
+import {spawn} from 'node:child_process'
+import {journal} from './state.mts'
 
 export function api(file='.runs/runs.sqlite'){
-  const db=new DatabaseSync(file,{readOnly:true})
+  journal('init',file).close()
+  const db=new DatabaseSync(file)
   const app=express()
   app.disable('x-powered-by')
   app.use((req,res,next)=>{
     if(!/^127\.0\.0\.1(:\d+)?$/.test(req.headers.host??'')) return res.sendStatus(403)
     res.set('Cache-Control','no-store')
     next()
+  })
+  let active=false
+  app.post('/runs',express.json({limit:'1kb'}),(req,res)=>{
+    if(req.get('origin')||req.get('x-upgradence')!=='local-run'||file!=='.runs/runs.sqlite')return res.sendStatus(403)
+    const project=req.body?.project
+    if(project!=='shop'&&project!=='reading')return res.status(400).json({error:'Unsupported project'})
+    if(active)return res.sendStatus(409)
+    const id=randomUUID()
+    active=true
+    const save=db.prepare('INSERT INTO events(run,state,attempt,at,elapsed_ms,details) VALUES(?,?,0,?,0,?)')
+    save.run(id,'QUEUED',new Date().toISOString(),JSON.stringify({project}))
+    const child=spawn(process.execPath,['--experimental-strip-types','engine/project.mts','profiles/'+project+'.json','.','rules'],
+      {env:{...process.env,UPG_RUN_ID:id},windowsHide:true,stdio:'ignore'})
+    child.on('error',()=>{})
+    child.once('close',()=>{
+      active=false
+      const row=db.prepare('SELECT state FROM events WHERE run=? ORDER BY seq DESC LIMIT 1').get(id)
+      if(!['BLOCKED','REVIEW'].includes(String(row?.state)))save.run(id,'BLOCKED',new Date().toISOString(),'{"reason":"Worker exited before completion"}')
+    })
+    res.status(202).json({id,events:'/runs/'+id+'/events'})
   })
   app.get('/runs',(_,res)=>{
     res.json(db.prepare('SELECT * FROM events WHERE seq IN (SELECT MAX(seq) FROM events GROUP BY run) ORDER BY seq DESC LIMIT 100').all())

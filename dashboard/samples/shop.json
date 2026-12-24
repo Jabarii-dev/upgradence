@@ -1,0 +1,1139 @@
+{
+  "id": "51667645046",
+  "p": {
+    "root": "fixtures/shop",
+    "source": "src/app.ts",
+    "entry": "dist/server.js",
+    "database": "SHOP_DB",
+    "tables": [
+      "products",
+      "orders"
+    ],
+    "testJwt": "upgradence-local-fixture-only",
+    "cases": [
+      {
+        "name": "catalog",
+        "expected": 200,
+        "request": {
+          "method": "GET",
+          "path": "/products",
+          "type": null,
+          "user": "alice"
+        }
+      },
+      {
+        "name": "json",
+        "expected": 201,
+        "request": {
+          "method": "POST",
+          "path": "/orders",
+          "type": "application/json",
+          "user": "alice",
+          "body": "{\"item\":{\"productId\":1,\"qty\":2}}"
+        }
+      },
+      {
+        "name": "nested",
+        "expected": 201,
+        "request": {
+          "method": "POST",
+          "path": "/orders",
+          "type": "application/x-www-form-urlencoded",
+          "user": "alice",
+          "body": "item[productId]=1&item[qty]=2"
+        }
+      },
+      {
+        "name": "empty",
+        "expected": 400,
+        "request": {
+          "method": "POST",
+          "path": "/orders",
+          "type": null,
+          "user": "alice"
+        }
+      },
+      {
+        "name": "unparsed",
+        "expected": 400,
+        "request": {
+          "method": "POST",
+          "path": "/orders",
+          "type": "text/plain",
+          "user": "alice",
+          "body": "{\"item\":{\"productId\":1,\"qty\":2}}"
+        }
+      },
+      {
+        "name": "zero",
+        "expected": 400,
+        "request": {
+          "method": "POST",
+          "path": "/orders",
+          "type": "application/json",
+          "user": "alice",
+          "body": "{\"item\":{\"productId\":1,\"qty\":0}}"
+        }
+      },
+      {
+        "name": "negative",
+        "expected": 400,
+        "request": {
+          "method": "POST",
+          "path": "/orders",
+          "type": "application/json",
+          "user": "alice",
+          "body": "{\"item\":{\"productId\":1,\"qty\":-1}}"
+        }
+      },
+      {
+        "name": "fraction",
+        "expected": 400,
+        "request": {
+          "method": "POST",
+          "path": "/orders",
+          "type": "application/json",
+          "user": "alice",
+          "body": "{\"item\":{\"productId\":1,\"qty\":1.5}}"
+        }
+      },
+      {
+        "name": "shortage",
+        "expected": 409,
+        "request": {
+          "method": "POST",
+          "path": "/orders",
+          "type": "application/json",
+          "user": "alice",
+          "body": "{\"item\":{\"productId\":1,\"qty\":9}}"
+        }
+      },
+      {
+        "name": "anonymous",
+        "expected": 401,
+        "request": {
+          "method": "POST",
+          "path": "/orders",
+          "type": "application/json",
+          "user": "",
+          "body": "{\"item\":{\"productId\":1,\"qty\":1}}"
+        }
+      },
+      {
+        "name": "foreign read",
+        "expected": 404,
+        "request": {
+          "method": "GET",
+          "path": "/orders/1",
+          "type": null,
+          "user": "bob"
+        }
+      },
+      {
+        "name": "foreign cancel",
+        "expected": 404,
+        "request": {
+          "method": "DELETE",
+          "path": "/orders/1",
+          "type": null,
+          "user": "bob"
+        }
+      },
+      {
+        "name": "owner read",
+        "expected": 200,
+        "request": {
+          "method": "GET",
+          "path": "/orders/1",
+          "type": null,
+          "user": "alice"
+        }
+      },
+      {
+        "name": "cancel",
+        "expected": 204,
+        "request": {
+          "method": "DELETE",
+          "path": "/orders/1",
+          "type": null,
+          "user": "alice"
+        }
+      }
+    ]
+  },
+  "result": {
+    "id": "c10476b9-9d5f-4427-977c-d3ea93d0be07",
+    "commit": "011b6a71ade4c892d8f1376bfb5b6d4ad0f2ac74",
+    "mode": "rules",
+    "attempt": 1,
+    "baseImage": "sha256:9d35565b99c7cd043806b0171b9a6c6c1ef3c5c0ce987a4715f3fda87ba4da4b",
+    "targetImage": "sha256:18b247ece19fb1837e798c66c5864de1d00eb138cd76218d032020dc2443863f",
+    "verdict": "PASS",
+    "from": "4.22.3",
+    "to": "5.3.0",
+    "cases": 14,
+    "paths": [
+      "fixtures/shop/package.json",
+      "fixtures/shop/package-lock.json",
+      "fixtures/shop/src/app.ts"
+    ],
+    "patchHash": "d4c066c4c150e2c0b1aa0d9e02667afe3cf1d7f8a565e582ca2fa0cdd34a95f8",
+    "manifestHash": "a161072d5afab72b846e3889c563ec52cea0864ec75bf4f08b85d6944ced513b"
+  },
+  "edits": [
+    {
+      "line": 19,
+      "before": "app.use(express.urlencoded()) // Preserve Express 4's nested form default.",
+      "after": "app.use(express.urlencoded({ extended: true }))"
+    },
+    {
+      "line": 50,
+      "before": "const { item } = req.body",
+      "after": "const { item } = req.body ?? {}"
+    },
+    {
+      "line": 56,
+      "before": "// @ts-expect-error Express 4 runtime supports the deprecated status argument.",
+      "after": ""
+    },
+    {
+      "line": 57,
+      "before": "return res.json(order, 201)",
+      "after": "return res.status(201).json(order)"
+    },
+    {
+      "line": 73,
+      "before": "// @ts-expect-error Express 4 runtime still exposes the deprecated alias.",
+      "after": ""
+    },
+    {
+      "line": 74,
+      "before": "app.del('/orders/:id', (req: express.Request, res: express.Response) => {",
+      "after": "app.delete('/orders/:id', (req: express.Request, res: express.Response) => {"
+    }
+  ],
+  "baseline": [
+    {
+      "name": "catalog",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ]
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "json",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "id": 2,
+          "owner": "alice",
+          "product_id": 1,
+          "qty": 2,
+          "total_cents": 1000,
+          "status": "placed"
+        }
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 6
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          },
+          {
+            "id": 2,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nested",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "id": 2,
+          "owner": "alice",
+          "product_id": 1,
+          "qty": 2,
+          "total_cents": 1000,
+          "status": "placed"
+        }
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 6
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          },
+          {
+            "id": 2,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "error": "invalid item"
+        }
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unparsed",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "error": "invalid item"
+        }
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "zero",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "error": "invalid item"
+        }
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "negative",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "error": "invalid item"
+        }
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fraction",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "error": "invalid item"
+        }
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "shortage",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "error": "unavailable"
+        }
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "anonymous",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 401,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "error": "unauthorized"
+        }
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "foreign read",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "error": "not found"
+        }
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "foreign cancel",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "error": "not found"
+        }
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "owner read",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "id": 1,
+          "owner": "alice",
+          "product_id": 1,
+          "qty": 2,
+          "total_cents": 1000,
+          "status": "placed"
+        }
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cancel",
+      "seed": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 8
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "placed"
+          }
+        ]
+      },
+      "http": {
+        "status": 204,
+        "contentType": null,
+        "location": null,
+        "body": ""
+      },
+      "final": {
+        "products": [
+          {
+            "id": 1,
+            "name": "Notebook",
+            "price_cents": 500,
+            "stock": 10
+          },
+          {
+            "id": 2,
+            "name": "Pen",
+            "price_cents": 125,
+            "stock": 4
+          }
+        ],
+        "orders": [
+          {
+            "id": 1,
+            "owner": "alice",
+            "product_id": 1,
+            "qty": 2,
+            "total_cents": 1000,
+            "status": "cancelled"
+          }
+        ]
+      }
+    }
+  ]
+}

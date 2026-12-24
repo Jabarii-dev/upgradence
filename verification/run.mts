@@ -1,3 +1,4 @@
+import historyConfig from '../profiles/shop-history.json' with {type:'json'}
 import { spawnSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs'
@@ -35,7 +36,7 @@ function main() {
     console.log('Integrity PASS')
     return
   }
-  const commit=command('git',['rev-parse',process.argv[2]==='pinned'?'762c7e04e42145adb8320fa52bb63e79dc9c5391':'HEAD']).trim()
+  const commit=command('git',['rev-parse',process.argv[2]==='pinned'?historyConfig.commit:'HEAD']).trim()
   const root=resolve('.runs',randomUUID())
   console.log(root)
   const vault=join(root,'vault')

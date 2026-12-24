@@ -1,0 +1,7 @@
+{
+  "commit": "762c7e04e42145adb8320fa52bb63e79dc9c5391",
+  "baseline": ".runs/5f25038f-e1e0-463c-83c2-cff0c5d06288",
+  "digest": "0daa9933311dfcfad30ab6bc1bcd841b7de5957e14699c7f16b844f32194cdfa",
+  "run": "4c37c3de-39f2-4489-bc77-bff59ecea14a",
+  "source": "src/app.ts"
+}

@@ -5,7 +5,7 @@ import {planSchema,proposalFor} from './policy.mts'
 import {changes} from './rules.mts'
 
 export const modelId='gemini-3.5-flash-lite'
-export function agents(key:string,source:string,record:(data:object)=>void,file='src/app.ts') {
+export function agents(key:string,source:string,record:(data:object)=>void,file:string) {
   const patchSchema=proposalFor(file)
   const model=createGoogleGenerativeAI({apiKey:key})(modelId)
   const guide='https://expressjs.com/en/guide/migrating-5/'

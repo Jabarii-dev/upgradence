@@ -1,3 +1,4 @@
+import historyConfig from '../profiles/shop-history.json' with {type:'json'}
 import {createHash,randomUUID} from 'node:crypto'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
@@ -5,7 +6,7 @@ import assert from 'node:assert/strict'
 import {stage,integrity} from './fixture.mts'
 import {provision,tests,observe} from './docker.mts'
 import {compare,validateBaseline,type Report} from '../verification/compare.mts'
-import {apply,patchSchema} from './policy.mts'
+import {apply,proposalFor} from './policy.mts'
 import {recipe} from './recipe.mts'
 
 const root='.runs/benchmark-'+randomUUID()
@@ -14,7 +15,7 @@ console.log(root)
 const read=(path:string)=>readFileSync(path,'utf8')
 const save=(path:string,obj:unknown)=>writeFileSync(root+'/'+path,JSON.stringify(obj,null,2)+'\n')
 const sha=(s:string)=>createHash('sha256').update(s).digest('hex')
-const run=process.argv[2]??'4c37c3de-39f2-4489-bc77-bff59ecea14a'
+const run=process.argv[2]??historyConfig.run
 assert.match(run,/^[a-f0-9-]{36}$/)
 const db=new DatabaseSync('.runs/runs.sqlite',{readOnly:true})
 const events=db.prepare('SELECT * FROM events WHERE run=? ORDER BY seq').all(run)
@@ -28,11 +29,11 @@ const vault=baseline+'/vault'
 integrity(baseline,digest)
 const original:Report & {commit:string,express:string}=JSON.parse(read(vault+'/report.json'))
 validateBaseline(original)
-assert.equal(original.commit,'762c7e04e42145adb8320fa52bb63e79dc9c5391')
+assert.equal(original.commit,historyConfig.commit)
 const source=read(vault+'/shop/src/app.ts')
 const attempt=events.at(-1)!.attempt
 const agent='.runs/'+run+'/attempt-'+attempt
-const patched=apply(source,patchSchema.parse(JSON.parse(read(agent+'/proposal.json'))))
+const patched=apply(source,proposalFor(historyConfig.source).parse(JSON.parse(read(agent+'/proposal.json'))))
 assert.equal(read(agent+'/src/app.ts'),patched)
 assert.equal(events.filter(e=>e.state==='VERIFY').at(-1)?.details.sourceSha256,sha(patched))
 const image=provision()

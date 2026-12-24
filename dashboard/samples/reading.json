@@ -1,0 +1,353 @@
+{
+  "id": "51667638131",
+  "p": {
+    "root": "fixtures/reading",
+    "source": "lib/routes.cjs",
+    "entry": "index.cjs",
+    "database": "LIBRARY_FILE",
+    "tables": [
+      "books"
+    ],
+    "cases": [
+      {
+        "name": "catalog",
+        "expected": 200,
+        "request": {
+          "method": "GET",
+          "path": "/books",
+          "type": null
+        }
+      },
+      {
+        "name": "create",
+        "expected": 201,
+        "request": {
+          "method": "POST",
+          "path": "/books",
+          "type": "application/json",
+          "body": "{\"book\":{\"title\":\"Beloved\"}}"
+        }
+      },
+      {
+        "name": "nested",
+        "expected": 201,
+        "request": {
+          "method": "POST",
+          "path": "/books",
+          "type": "application/x-www-form-urlencoded",
+          "body": "book[title]=Sula"
+        }
+      },
+      {
+        "name": "empty",
+        "expected": 422,
+        "request": {
+          "method": "POST",
+          "path": "/books",
+          "type": null
+        }
+      },
+      {
+        "name": "unparsed",
+        "expected": 422,
+        "request": {
+          "method": "POST",
+          "path": "/books",
+          "type": "text/plain",
+          "body": "raw"
+        }
+      },
+      {
+        "name": "duplicate",
+        "expected": 409,
+        "request": {
+          "method": "POST",
+          "path": "/books",
+          "type": "application/json",
+          "body": "{\"book\":{\"title\":\"Dune\"}}"
+        }
+      },
+      {
+        "name": "delete",
+        "expected": 204,
+        "request": {
+          "method": "DELETE",
+          "path": "/books/1",
+          "type": null
+        }
+      },
+      {
+        "name": "missing",
+        "expected": 404,
+        "request": {
+          "method": "DELETE",
+          "path": "/books/7",
+          "type": null
+        }
+      }
+    ]
+  },
+  "result": {
+    "id": "b40f1409-fd5f-442d-a56e-dc336d8e6aa7",
+    "commit": "011b6a71ade4c892d8f1376bfb5b6d4ad0f2ac74",
+    "mode": "rules",
+    "attempt": 1,
+    "baseImage": "sha256:9efc8e31ecba680449a0f59bdcc6e801b17ea5b00e574d5e1cf36a503e33d0b4",
+    "targetImage": "sha256:ea7aef3e1ef01dea7b9d30841123bf7a0918156ed014b3a0302eb67c7c1632de",
+    "verdict": "PASS",
+    "from": "4.22.3",
+    "to": "5.3.0",
+    "cases": 8,
+    "paths": [
+      "fixtures/reading/package.json",
+      "fixtures/reading/package-lock.json",
+      "fixtures/reading/lib/routes.cjs"
+    ],
+    "patchHash": "0b42c63cb6757f5b5e2272c769123ca5594611cd6ab8ff811f9ad2c2509b90d1",
+    "manifestHash": "d707d4ac142f3d644964d18671a845d326da7d61634b480ebb71b45501945099"
+  },
+  "edits": [
+    {
+      "line": 9,
+      "before": "api.use(express.urlencoded())",
+      "after": "api.use(express.urlencoded({ extended: true }))"
+    },
+    {
+      "line": 12,
+      "before": "const { book } = req.body",
+      "after": "const { book } = req.body ?? {}"
+    },
+    {
+      "line": 18,
+      "before": "return res.json(saved, 201)",
+      "after": "return res.status(201).json(saved)"
+    },
+    {
+      "line": 20,
+      "before": "api.del('/books/:id', (req,res) => {",
+      "after": "api.delete('/books/:id', (req,res) => {"
+    }
+  ],
+  "baseline": [
+    {
+      "name": "catalog",
+      "seed": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      },
+      "http": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      },
+      "final": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      }
+    },
+    {
+      "name": "create",
+      "seed": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      },
+      "http": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "id": 2,
+          "title": "Beloved"
+        }
+      },
+      "final": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          },
+          {
+            "id": 2,
+            "title": "Beloved"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nested",
+      "seed": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      },
+      "http": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "id": 2,
+          "title": "Sula"
+        }
+      },
+      "final": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          },
+          {
+            "id": 2,
+            "title": "Sula"
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty",
+      "seed": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      },
+      "http": {
+        "status": 422,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "error": "Title required"
+        }
+      },
+      "final": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unparsed",
+      "seed": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      },
+      "http": {
+        "status": 422,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "error": "Title required"
+        }
+      },
+      "final": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate",
+      "seed": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      },
+      "http": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "location": null,
+        "body": {
+          "error": "Duplicate"
+        }
+      },
+      "final": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      }
+    },
+    {
+      "name": "delete",
+      "seed": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      },
+      "http": {
+        "status": 204,
+        "contentType": null,
+        "location": null,
+        "body": ""
+      },
+      "final": {
+        "books": []
+      }
+    },
+    {
+      "name": "missing",
+      "seed": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      },
+      "http": {
+        "status": 404,
+        "contentType": "text/plain; charset=utf-8",
+        "location": null,
+        "body": "Not Found"
+      },
+      "final": {
+        "books": [
+          {
+            "id": 1,
+            "title": "Dune"
+          }
+        ]
+      }
+    }
+  ]
+}

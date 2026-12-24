@@ -1,3 +1,4 @@
+import historyConfig from '../profiles/shop-history.json' with {type:'json'}
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {existsSync,mkdirSync,readFileSync,writeFileSync,readdirSync} from 'node:fs'
@@ -5,7 +6,7 @@ import {resolve,dirname,relative} from 'node:path'
 import assert from 'node:assert/strict'
 import {integrity} from './fixture.mts'
 import {compare,validateBaseline} from '../verification/compare.mts'
-import {apply,patchSchema} from './policy.mts'
+import {apply,proposalFor} from './policy.mts'
 
 const root=process.argv[2]
 assert.match(root,/^\.runs[/\\]benchmark-[a-f0-9-]{36}$/)
@@ -14,7 +15,7 @@ const load=(file:string)=>JSON.parse(read(file))
 const hash=(path:string)=>createHash('sha256').update(readFileSync(path)).digest('hex')
 const {run,baseline,digest,commit,attempt,rows,recipeMs,image}=load(root+'/results.json')
 assert.match(run,/^[a-f0-9-]{36}$/)
-assert.equal(commit,'762c7e04e42145adb8320fa52bb63e79dc9c5391')
+assert.equal(commit,historyConfig.commit)
 const vault=baseline+'/vault', agent=root+'/agent', history='.runs/'+run
 integrity(baseline,digest)
 const original=load(vault+'/report.json')
@@ -30,7 +31,7 @@ const result=rows.find((r:any)=>r.name==='agent')
 assert(result.build&&result.suite&&result.cases===14&&result.verdict==='PASS')
 assert.equal(hash(agent+'/src/app.ts'),result.source)
 assert.equal(trace.filter((e:any)=>e.state==='VERIFY').at(-1).details.sourceSha256,result.source)
-assert.equal(apply(read(vault+'/shop/src/app.ts'),patchSchema.parse(load(history+'/attempt-'+attempt+'/proposal.json'))),read(agent+'/src/app.ts'))
+assert.equal(apply(read(vault+'/shop/src/app.ts'),proposalFor(historyConfig.source).parse(load(history+'/attempt-'+attempt+'/proposal.json'))),read(agent+'/src/app.ts'))
 for(const file of ['package.json','package-lock.json']) assert.equal(hash(agent+'/'+file),hash('engine/target/'+file))
 for(const file of ['test/shop.test.ts','src/db.ts','src/server.ts','tsconfig.json']) assert.equal(hash(agent+'/'+file),hash(vault+'/shop/'+file))
 assert.match(read(agent+'/tests.log'),/3 passed/)

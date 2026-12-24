@@ -1,3 +1,4 @@
+import historyConfig from '../profiles/shop-history.json' with {type:'json'}
 import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
@@ -22,7 +23,7 @@ for(const line of entries){
 }
 const {baseline,digest,commit,rows,run}=JSON.parse(read('results.json'))
 integrity(baseline,digest)
-assert.equal(commit,'762c7e04e42145adb8320fa52bb63e79dc9c5391')
+assert.equal(commit,historyConfig.commit)
 assert.equal(rows.find((r:any)=>r.name==='agent')?.verdict,'PASS')
 assert.deepEqual(JSON.parse(read('agent/diff.json')),{verdict:'PASS',changes:[]})
 const candidate=git('rev-parse','HEAD').trim()
