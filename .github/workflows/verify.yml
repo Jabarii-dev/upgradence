@@ -1,0 +1,50 @@
+name: Verify Express migration
+run-name: Verify ${{ inputs.project }} on ${{ github.ref_name }}
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        type: choice
+        description: Reviewed project
+        options: [reading, shop]
+        required: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.2'
+      - name: Install platform and check policy
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run typecheck
+      - name: Check compatibility and verify migration
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: |
+          case "$PROJECT" in reading|shop) ;; *) exit 1 ;; esac
+          id=$(node -p "require('crypto').randomUUID()")
+          echo "RUN_ID=$id" >> "$GITHUB_ENV"
+          UPG_RUN_ID="$id" node --experimental-strip-types engine/project.mts "profiles/$PROJECT.json" . rules
+          cd ".runs/$id"
+          mkdir ../../verified
+          cp migration.patch result.json manifest.json profile.json baseline.json plan.json proposal-1.json attempt-1.json diff-1.json baseline-tests.log attempt-1-tests.log ../../verified/
+          echo '### Verified migration' >> "$GITHUB_STEP_SUMMARY"
+          echo '\`\`\`json' | tr -d '\\' >> "$GITHUB_STEP_SUMMARY"
+          cat result.json >> "$GITHUB_STEP_SUMMARY"
+          echo '\`\`\`' | tr -d '\\' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-${{ inputs.project }}
+          path: verified/
+          if-no-files-found: error
+          retention-days: 30
