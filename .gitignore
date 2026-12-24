@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.env*
+*.sqlite*
+*.db*
+*.log
+.runs/
+.next/
