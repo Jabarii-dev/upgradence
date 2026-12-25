@@ -2,6 +2,7 @@ import {execFileSync} from 'node:child_process'
 import {writeFileSync,mkdirSync,mkdtempSync,readFileSync} from 'node:fs'
 import {dirname} from 'node:path'
 import {scan,checkout} from '../dashboard/lib/github.mjs'
+import {CheckFailed} from '../dashboard/lib/repair.mjs'
 import {migrate} from '../dashboard/lib/sandbox.mjs'
 import {propose} from '../dashboard/lib/discovery.mjs'
 import {dependencies,evaluate,upgrade} from './project-docker.mts'
@@ -24,13 +25,13 @@ assert.ok(report?.valid,report?.unknowns.join(' ')||'Choose a single package')
 const {files,p,plan}=await checkout(gh,head,report.candidate)
 const suggested=propose(report,p,true)
 console.log(JSON.stringify({sha,plan,profile:p,excluded:report.excluded,review:report.unknowns,requests:suggested.proposals.map(x=>x.proposal.request)}))
-if(approval!=='--reviewed')process.exit(0)
+if(!['--reviewed','--reviewed-with-gemini'].includes(approval))process.exit(0)
 mkdirSync('.runs',{recursive:true})
 const root=mkdtempSync('.runs/review-')
 console.log(root)
 let n=0,baseline,target,lock
 const runs=[]
-const result=await migrate(files,p,'rules',sha,async(input,config,candidate)=>{
+const result=await migrate(files,p,approval==='--reviewed-with-gemini'?'fallback':'rules',sha,async(input,config,candidate)=>{
   const stage=root+'/stage'+(++n)
   const start=Date.now()
   for(const [name,text] of input){
@@ -54,10 +55,12 @@ const result=await migrate(files,p,'rules',sha,async(input,config,candidate)=>{
   const row={image,candidate,ms,build:output.build,tests:output.tests}
   runs.push(row)
   console.log(row)
+  if(candidate&&!output.results)throw new CheckFailed(output.build==='failed'?'Build failed':'Original tests failed')
   assert.ok(output.results,'Check isolated test log')
   writeFileSync(stage+'-observations.json',JSON.stringify(output.results))
   return {observations:output.results,ms}
 },true)
 writeFileSync(root+'/review.json',JSON.stringify({report,suggested,result,runs}))
+console.log(result.trace.fallback,result.trace.calls)
 console.log(result.verdict,result.cases.length,result.discovery.hash,result.cases.filter(c=>!c.match).map(c=>[c.name,c.before.http.status,c.after.http.status]))
 if(result.verdict!=='PASS')process.exitCode=1

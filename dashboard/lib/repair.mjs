@@ -1,118 +1,120 @@
 import {isDeepStrictEqual as equal} from 'node:util'
-import {agents,modelId} from './shared/agents.mjs'
-import {apply,Rejected,proposalFor} from './shared/policy.mjs'
+import {modelId} from './shared/agents.mjs'
+import {apply,Rejected} from './shared/policy.mjs'
+import {provider,eligibility,responseSites,applySelection} from './fallback.mjs'
 
 export class Blocked extends Error {}
 export class CheckFailed extends Blocked {}
 export function repairMode(input){
-  if(input.mode===undefined||input.mode==='rules')return 'rules'
-  if(input.mode!=='gemini'||input.consent!==true)throw new Blocked('Confirm source sharing before starting Gemini.')
-  if(!process.env.GEMINI_API_KEY?.trim())throw new Blocked('Gemini is unavailable. Choose rules or try later.')
-  return 'gemini'
+  if(input.mode!==undefined)throw new Blocked('Refresh the dashboard to review fallback consent.')
+  return input.consent===true?'fallback':'rules'
 }
 function compare(before,after){
+  if(after.observations.length!==before.observations.length)throw new Blocked('Incomplete verification.')
   return before.observations.map((a,i)=>({name:a.name,match:equal(a,after.observations[i]),before:a,after:after.observations[i]}))
 }
-// Never include untrusted command output, case names, payloads or database values in feedback.
 function differences(cases){
   return cases.flatMap(({match,before,after},i)=>match?[]:[
     'Probe '+(i+1)+' changed '+(!equal(before.http,after.http)?'HTTP':'SQLite')
   ]).join('. ')
 }
-export async function repair(files,p,plan,mode,evaluate,makeAgents=agents){
-  const started=Date.now(),deadline=started+245000
-  const source=files.get(p.source)
-  if(!plan.edits.length)mode='dependency-only'
-  if(mode==='gemini'&&(Buffer.byteLength(source)>32000||plan.edits.length>40))
-    throw new Blocked('Gemini supports up to 32 KB of source and 40 editable lines.')
+export async function repair(files,p,plan,mode,evaluate,makeAgents=provider,deadline=Date.now()+235000){
+  const started=Date.now(),source=files.get(p.source)
   const pkg=JSON.parse(files.get('package.json'))
   pkg.dependencies.express='5.3.0'
   for(const deps of [pkg.dependencies,pkg.devDependencies])if(deps?.['@types/express'])deps['@types/express']='5.0.6'
   const base=new Map(files).set('package.json',JSON.stringify(pkg,null,2)+'\n')
   const before=await evaluate(new Map(files),p,false)
-  if(before.observations.some((o,i)=>o.http.status!==p.cases[i].expected||!equal(o.seed,before.observations[0].seed)))
+  if(before.observations.length!==p.cases.length||before.observations.some((o,i)=>o.http.status!==p.cases[i].expected||!equal(o.seed,before.observations[0].seed)))
     throw new Blocked('Baseline failed the expected statuses or deterministic seed check.')
-  const trace={mode,attempts:[],calls:[]}
-  let agent,feedback=''
-  const finish=(verdict,cases=[],next=new Map(),ms=0)=>({
-    verdict,cases,ms:[before.ms,ms],trace:{...trace,elapsedMs:Date.now()-started},
-    files:next.size?Object.fromEntries([...(next.get(p.source)!==source?[p.source]:[]),'package.json','package-lock.json'].map(f=>[f,next.get(f)])):{}
-  })
-  if(mode==='dependency-only'){
-    // No model input or arbitrary edits. A single static Express JSON parser
-    // may gain one fixed post-parser guard after a demonstrated regression.
-    for(let n=1;n<=2;n++){
-      const next=new Map(base), start=Date.now()
-      const attempt={number:n,edits:[]}
-      trace.attempts.push(attempt)
-      if(n===2){
-        const {offset,line}=plan.parser
-        if(source[offset]!==')')throw new Blocked('JSON parser location changed.')
-        const guard=', (req, _res, next) => { if (req.body === undefined) req.body = {}; next(); }'
-        next.set(p.source,source.slice(0,offset)+guard+source.slice(offset))
-        attempt.edits.push({line,insert:guard})
-        trace.mode='body-compatibility'
-      }
-      let after
-      try{after=await evaluate(next,p,true)}catch(e){
-        if(!(e instanceof CheckFailed))throw e
-        Object.assign(attempt,{verdict:'REJECT',diagnostic:e.message,ms:Date.now()-start})
-        return finish('REJECT')
-      }
-      const cases=compare(before,after)
-      const diagnostic=differences(cases)
-      Object.assign(attempt,{verdict:diagnostic?'REJECT':'PASS',diagnostic,ms:Date.now()-start})
-      if(!diagnostic||n===2||!plan.parser||!cases.some(({before,after},i)=>{
-        const r=p.cases[i].request
-        return r.method==='POST'&&(!r.body||r.type==='text/plain')&&before.http.status<500&&after.http.status===500
-      }))return finish(attempt.verdict,cases,next,after.ms)
-      attempt.diffs=cases.filter(c=>!c.match)
-      if(Date.now()+20000>=deadline)throw new Blocked('Insufficient time to verify the body guard.')
-    }
+  const fallback={consent:mode==='fallback',escalated:false,proposals:0}
+  const trace={mode:'dependency-only',baselineMs:before.ms,attempts:[],calls:[],fallback}
+  let cases=[],last,ms=0,feedback='',candidate=source
+  const finish=(verdict,reason)=>{
+    fallback.reason=reason
+    trace.elapsedMs=Date.now()-started
+    return {verdict,cases,ms:[before.ms,ms],trace,files:verdict==='PASS'?
+      Object.fromEntries([...(candidate!==source?[p.source]:[]),'package.json','package-lock.json'].map(f=>[f,last.get(f)])):{}}
   }
-  if(mode==='gemini'){
-    trace.model=modelId
+  const enough=()=>Date.now()+20000<deadline
+  async function verify(stage,code,edits=[]){
+    if(!enough())throw new Blocked('Insufficient time for independent verification.')
+    trace.mode=stage
+    const attempt={number:trace.attempts.length+1,stage,edits}
+    trace.attempts.push(attempt)
     const start=Date.now()
+    candidate=code
+    last=new Map(base).set(p.source,code)
+    cases=[]
     try{
-      const bump=await evaluate(new Map(base),p,true)
-      feedback=differences(compare(before,bump))||'Configured checks passed on the dependency bump.'
+      const after=await evaluate(last,p,true)
+      cases=compare(before,after)
+      feedback=differences(cases)
+      if(feedback)attempt.diffs=cases.filter(c=>!c.match)
     }catch(e){
       if(!(e instanceof CheckFailed))throw e
-      feedback=e.message
+      feedback=/build/i.test(e.message)?'Candidate build failed.':'Original tests failed.'
     }
-    trace.bump={diagnostic:feedback,ms:Date.now()-start}
-    agent=makeAgents(process.env.GEMINI_API_KEY.trim(),source,call=>trace.calls.push(call),p.source,deadline)
+    ms=Date.now()-start
+    Object.assign(attempt,{verdict:feedback?'REJECT':'PASS',diagnostic:feedback,ms})
+    return !feedback
   }
-  async function ask(fn){
-    if(Date.now()>=deadline)throw new Blocked('Migration time limit reached. No draft authorized.')
+  if(await verify('dependency-only',source))return finish('PASS','Dependency upgrade verified.')
+  if(plan.edits.length){
+    const patched=apply(source,{file:p.source,edits:plan.edits})
+    if(await verify('rules',patched,plan.edits))return finish('PASS','Deterministic repair verified.')
+  }else if(plan.parser&&cases.some(({before,after},i)=>{
+    const r=p.cases[i].request
+    return r.method==='POST'&&(!r.body||r.type==='text/plain')&&before.http.status<500&&after.http.status===500
+  })){
+    const {offset,line}=plan.parser
+    if(source[offset]!==')')throw new Blocked('JSON parser location changed.')
+    const guard=', (req, _res, next) => { if (req.body === undefined) req.body = {}; next(); }'
+    if(await verify('body-compatibility',source.slice(0,offset)+guard+source.slice(offset),[{line,insert:guard}]))
+      return finish('PASS','Missing-body guard verified.')
+  }
+  if(!fallback.consent)return finish('REJECT','No per-run consent.')
+  const key=process.env.GEMINI_API_KEY?.trim()
+  if(!key)return finish('REJECT','Gemini API key unavailable.')
+  const reason=eligibility(candidate,p.source,plan.edits)
+  if(reason)return finish('REJECT',reason)
+  const original=candidate
+  const sites=responseSites(original)
+  if(!sites.length||sites.length+plan.edits.length>40)return finish('REJECT','No eligible response repair within the site limit.')
+  if(!enough())return finish('REJECT','Fallback time budget exhausted.')
+  const descriptors=sites.map(({kind,line},i)=>({id:i+1,kind,line}))
+  fallback.sharedSites=descriptors
+  const agent=makeAgents(key,descriptors,call=>trace.calls.push(call),deadline-20000)
+  trace.model=modelId
+  fallback.escalated=true
+  fallback.trigger=feedback
+  const ask=async fn=>{
     try{return await fn()}catch(e){
-      throw new Blocked(e.statusCode===429?'Gemini quota reached. Try later.':'Gemini could not return a valid structured response. No draft authorized.')
+      fallback.error=e.statusCode===429?'Gemini quota reached.':e.statusCode===503?'Gemini temporarily unavailable (HTTP 503).':'Gemini request failed or returned invalid output.'
+      return null
     }
   }
-  if(agent)trace.plan=await ask(()=>agent.plan(feedback))
-  for(let n=1;n<=(agent?3:1);n++){
-    const start=Date.now(),next=new Map(base)
-    const attempt={number:n}
-    trace.attempts.push(attempt)
-    try{
-      const proposal=agent?await ask(()=>agent.patch(trace.plan,feedback)):{file:p.source,edits:plan.edits}
-      const parsed=proposalFor(p.source).safeParse(proposal)
-      if(!parsed.success)throw new Rejected('Invalid patch format or source path.')
-      if(plan.edits.length)next.set(p.source,apply(source,parsed.data))
-      attempt.edits=parsed.data.edits
-      if(Date.now()+20000>=deadline)throw new Blocked('Insufficient verification time. No draft authorized.')
-      const after=await evaluate(next,p,true)
-      const cases=compare(before,after)
-      feedback=differences(cases)
-      attempt.ms=Date.now()-start
-      attempt.verdict=feedback?'REJECT':'PASS'
-      if(feedback)attempt.diagnostic=feedback
-      if(!feedback||!agent||n===3)return finish(attempt.verdict,cases,next,after.ms)
-    }catch(e){
-      if(!(e instanceof Rejected||e instanceof CheckFailed))throw e
-      feedback=e.message
-      Object.assign(attempt,{verdict:'REJECT',diagnostic:feedback,ms:Date.now()-start})
+  trace.plan=await ask(()=>agent.plan(feedback))
+  if(!trace.plan)return finish('REJECT',fallback.error)
+  const seen=new Set()
+  for(let n=1;n<=3;n++){
+    if(!enough())return finish('REJECT','Fallback time budget exhausted.')
+    const proposal=await ask(()=>agent.patch(trace.plan,feedback))
+    if(!proposal)return finish('REJECT',fallback.error)
+    fallback.proposals++
+    let patched
+    try{patched=applySelection(original,sites,proposal)}catch(e){
+      if(!(e instanceof Rejected))throw e
+      return finish('REJECT','Proposal violated source policy. No further requests.')
     }
+    if(seen.has(patched)){
+      feedback='Duplicate patch. Choose a different approved selection. '+fallback.trigger
+      trace.attempts.push({number:trace.attempts.length+1,stage:'gemini',verdict:'SKIPPED',diagnostic:feedback,ms:0})
+      continue
+    }
+    seen.add(patched)
+    if(!enough())return finish('REJECT','Fallback time budget exhausted.')
+    if(await verify('gemini',patched,proposal.edits))return finish('PASS','Gemini repair independently verified.')
   }
-  return finish('REJECT')
+  return finish('REJECT','Three-proposal budget exhausted.')
 }

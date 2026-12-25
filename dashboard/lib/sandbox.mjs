@@ -47,7 +47,7 @@ async function evaluate(files,p,upgrade){
       const r=await user.runCommand('timeout',['55',cmd,...args])
       if(r.exitCode!==0){
         if(!process.env.VERCEL) console.warn(label,r.exitCode)
-        const Failure=upgrade&&['building','running original tests'].includes(label)&&r.exitCode!==124?CheckFailed:Blocked
+        const Failure=upgrade&&['building','running original tests'].includes(label)&&[1,2].includes(r.exitCode)?CheckFailed:Blocked
         throw new Failure(stage+' failed while '+label+' (exit '+r.exitCode+').')
       }
     }
@@ -84,8 +84,7 @@ async function evaluate(files,p,upgrade){
     const probe=await vm.runCommand('timeout',['45','node','observer.cjs'])
     if(probe.exitCode!==0){
       if(!process.env.VERCEL)console.warn('Replay exit',probe.exitCode)
-      const Failure=upgrade&&probe.exitCode!==124?CheckFailed:Blocked
-      throw new Failure(stage+' replay failed. Confirm the server listens on PORT and seeds the configured SQLite file.')
+      throw new Blocked(stage+' replay failed. Confirm the server listens on PORT and seeds the configured SQLite file.')
     }
     const output=await probe.stdout()
     if(output.length>160000)throw new Blocked('Replay results exceed the review size limit.')
@@ -124,17 +123,20 @@ export async function migrate(files,p,mode='rules',revision,runner=evaluate,infe
     }
     verify()
     if(targetLock)input.set('package-lock.json',targetLock)
-    let candidate
-    try{candidate=await runner(input,original.profile,true)}finally{
+    let candidate,failure
+    const source=input.get(config.source),pkg=input.get("package.json")
+    try{candidate=await runner(input,original.profile,true)}catch(e){failure=e}finally{
       if(!targetLock&&input.get('package-lock.json')!==files.get('package-lock.json'))targetLock=input.get('package-lock.json')
     }
     if(targetLock&&targetLock!==input.get('package-lock.json'))throw new Blocked('Candidate lock changed between attempts.')
     targetLock=input.get('package-lock.json')
     verify()
     vault.open()
+    if(source!==input.get(config.source)||pkg!==input.get("package.json"))throw new Blocked("Candidate source or manifest changed.")
+    if(failure)throw failure
     return candidate
   }
-  const result=await repair(files,frozen.profile,plan,mode,guarded)
+  const result=await repair(files,frozen.profile,plan,mode,guarded,undefined,started+235000)
   result.trace.elapsedMs=Date.now()-started
   const {observations,profile:verified,...evidence}=vault.open()
   result.discovery={...evidence,hash:vault.hash,harness:digest(harness),timings,requests:verified.cases,baseline:observations}

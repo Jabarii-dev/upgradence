@@ -13,9 +13,9 @@
 
 ## Boundaries
 
-Rules mode is the default. For a judge walkthrough, [fork the shop](https://github.com/Jabarii-dev/upgradence-demo-shop/fork) under a personal account, keep its name, install the app on that fork and check compatibility. Opt in to Gemini repair and review the evidence. Publishing a draft is optional.
+Run migration always checks the dependency upgrade first, then applicable deterministic repairs. For the shop walkthrough, load the curated profile and review the proposed requests. A deterministic success skips Gemini even if authorized. Publishing a draft is optional.
 
-Set GEMINI_API_KEY as a sensitive production secret to enable opt-in Gemini repair for every eligible signed-in owner. Each run shares the selected source file (32 KB and 40 editable lines maximum), its path and constrained failure diagnostics with Google. Never include real secrets. Raw logs, verification profiles and database rows are excluded. Baseline and bump-only runs precede the planner. Gemini proposes up to three patches against the original file. The host restricts edits to supported line rewrites and verifies accepted candidates in new VMs. There is no automatic rules fallback. Evidence includes mode, model, reported usage, timing and attempts. All users draw from the same project quota.
+Set GEMINI_API_KEY as a server-only sensitive secret to offer automatic fallback. Consent defaults off and resets after each run. Only actionable build, original test or comparison failures can escalate. Eligible JavaScript handlers use direct numeric send or trailing-status JSON/send calls in the selected source file (32 KB, 40 sites including existing rule edits). The provider receives only numbered response shapes, line numbers and constrained diagnostics. It chooses operations and the host constructs the exact edits. The planner and up to three patch requests have no model tools. Each distinct permitted patch must pass fresh checks against the same frozen inputs and lock. Policy, infrastructure and provider failures block publication. See [fallback verification](../FALLBACK.md).
 
 For a React and Node repository with independent client and server packages, set the verification profile root to the backend directory (for example, `server`). That directory needs its own npm lockfile, build, tests and entry point. Only the backend is verified. Shared npm workspaces and frontend-only apps are unsupported.
 
@@ -31,7 +31,7 @@ Use Node 22 and npm ci in this directory. Run node sync-worker.mjs after changin
 
 ## Live shop verification
 
-On the deployed dashboard, Jabarii-dev/upgradence-demo-shop at 762c7e04e42145adb8320fa52bb63e79dc9c5391 ran Express 4.22.3 against 5.3.0. The dependency bump alone failed the original tests. Gemini 3.5 Flash-Lite proposal 1 failed source policy at line 19. Proposal 2 reached replay but changed HTTP for empty and unparsed requests. Proposal 3 passed both builds, the original tests and all 14 configured HTTP and SQLite comparisons. The run reached draft authorization. No additional PR was created.
+In a historical run of the former manual Gemini mode, Jabarii-dev/upgradence-demo-shop at 762c7e04e42145adb8320fa52bb63e79dc9c5391 ran Express 4.22.3 against 5.3.0. The dependency bump alone failed the original tests. Gemini 3.5 Flash-Lite proposal 1 failed source policy at line 19. Proposal 2 reached replay but changed HTTP for empty and unparsed requests. Proposal 3 passed both builds, the original tests and all 14 configured HTTP and SQLite comparisons. The run reached draft authorization. No additional PR was created.
 
 Observed run time was 58.7 seconds including the 13.8-second baseline and 11.6-second final candidate. Reported tokens were 1,703 for planning and 1,838, 1,867 and 1,804 for proposals. Review digest was `004f9e0f5efa6a5bd5be783634ac2b8820df80d247e51608b7111d74d6e80e6c`. This is one observation. Model output and timing may vary.
 

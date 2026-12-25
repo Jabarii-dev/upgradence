@@ -74,7 +74,8 @@ test('review flow replays frozen inputs and rejects generated-only SQLite drift'
    if(upgrade)rows[1].final={unexpected:1}
    return {observations:rows,ms:1}
  })
- assert.equal(calls.length,3)
+ assert.equal(calls.length,4)
+ assert.deepEqual(calls[2],calls[3])
  assert.deepEqual(calls[0],calls[2])
  assert.equal(result.verdict,'REJECT')
  assert.equal(result.cases[0].match,true)

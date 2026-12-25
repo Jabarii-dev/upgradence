@@ -37,7 +37,8 @@ export function discover(files,root,supplied){
       const fields=object?unique([...body.matchAll(/(\w+)\??\.(\w+)/g)].filter(x=>x[1]===object).map(x=>x[2])):[]
       const query=body.match(/\b\w+\.query\.(\w+)/)?.[1]
       const refs=group=>group.filter(([,s])=>path!=='/'&&s.includes(path.split('/:')[0])).map(([n])=>n)
-      routes.push({file,method,path,volatile:/new Date\(|Date\.now\(|Math\.random\(|uuidv4\(/.test(body),line:code.slice(0,m.index+m[0].indexOf(m[1]+'(')).split('\n').length,object,fields,query,tests:refs(tests),docs:refs(docs)})
+      const nonDefaultStatus=!!m.end&&/\.status\(\s*(?!200)\d{3}|\.(?:send|json)\([^;\n]*,\s*(?!200)\d{3}\s*\)/.test(body)
+      routes.push({file,method,path,nonDefaultStatus,volatile:/new Date\(|Date\.now\(|Math\.random\(|uuidv4\(/.test(body),line:code.slice(0,m.index+m[0].indexOf(m[1]+'(')).split('\n').length,object,fields,query,tests:refs(tests),docs:refs(docs)})
     }
   }
   if(!pkg.dependencies?.express)index.errors.push('Select an npm backend with Express 4 in dependencies.')
@@ -47,7 +48,7 @@ export function discover(files,root,supplied){
   const noSites=!sources.length
   if(noSites&&routes.length){
     sources.push(index.parser?.file??routes[0].file)
-    unknowns.push('Test the dependency upgrade first.'+(index.parser?' A missing-body regression can trigger a reviewed JSON middleware repair.':''))
+    unknowns.push('Check the dependency upgrade before any repairs.'+(index.parser?' A missing-body regression can trigger a reviewed JSON middleware repair.':''))
   }
   if(!Object.hasOwn(pkg.scripts??{},'build')&&entry)commands.build='node --check '+entry+' (no build script)'
   if(routes.some(r=>r.volatile))unknowns.push('Time or randomness detected. Variable responses must pass repeat capture to qualify.')
@@ -57,7 +58,7 @@ export function discover(files,root,supplied){
   if(/jwt|authorization|passport/i.test(text))unknowns.push('Supply synthetic authentication and approved cases. No credentials inferred.')
   if(routes.some(r=>r.method!=='GET'))unknowns.push('Only explicitly approved synthetic writes may run. Destructive routes require manual cases.')
   if(/https?:\/\/(?!127\.0\.0\.1|localhost)|\b(?:axios|fetch)\s*\(/.test(text))unknowns.push('External service references require review. Runtime egress is blocked.')
-  const reads=routes.filter(r=>r.method==='GET'&&!r.volatile&&!r.path.includes(':')&&r.tests.length&&tests.some(([,s])=>s.split(/\btest\s*\(/).some(t=>(t.includes(r.path+'"')||t.includes(r.path+"'"))&&/\.status\s*,\s*200|\.status\).toBe\(200|await fetch\(url\)\)\.json/.test(t))))
+  const reads=routes.filter(r=>r.method==='GET'&&!r.nonDefaultStatus&&!r.volatile&&!r.path.includes(':')&&r.tests.length&&tests.some(([,s])=>s.split(/\btest\s*\(/).some(t=>(t.includes(r.path+'"')||t.includes(r.path+"'"))&&/\.status\s*,\s*200|\.status\).toBe\(200|await fetch\(url\)\)\.json/.test(t))))
   const okStatus=tests.some(([,s])=>/\.status\s*,\s*200|\.status\).toBe\(200|await fetch\(url\)\)\.json/.test(s))
   if(okStatus)unknowns.push("Review the suggested GET status against the original tests before capture.")
   const candidate={root,source:sources.length===1?sources[0]:undefined,entry,database:keys.length===1?keys[0]:undefined,tables,
