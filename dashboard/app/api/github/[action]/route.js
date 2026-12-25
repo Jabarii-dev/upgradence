@@ -1,3 +1,4 @@
+import {smart,currentScan} from '../../../../lib/smart.mjs'
 import {inventory} from '../../../../lib/inventory.mjs'
 import {isDeepStrictEqual} from 'node:util'
 import {discover,propose} from '../../../../lib/discovery.mjs'
@@ -66,7 +67,8 @@ async function route(req,{params}){
  requireOK(['inventory','scan','check','run'].includes(action),'Unsupported action.')
  const head=await authorize(gh,session.uid,input.repo)
  if(action==='inventory')return json({...inventory(await gh('/repos/'+head.repo+'/git/trees/'+head.tree+'?recursive=1')),sha:head.sha})
- if(action==='scan')return json(await scan(gh,head,input.root))
+ if(action==='scan')return json(await smart(gh,head,input.root,input.scanSha))
+ currentScan(head,input.scanSha)
  const {files,p,plan,prefix}=await checkout(gh,head,input.profile)
  const inferred=input.inferred===true
  const report=discover(files,p.root,inferred?undefined:p)

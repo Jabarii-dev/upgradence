@@ -26,6 +26,6 @@ export function inventory({tree,truncated}){
     !locked.length?'No package-lock.json beside a Node manifest. Only npm lockfiles are supported.':
     !roots.length?'No supported package location within five folders.':
     tree.length>4000||roots.length>12?'Repository exceeds automatic discovery limits. Review a specific backend profile.':
-    'Use Discover repository to check Express, commands, routes and SQLite before running.'
+    'Use Smart Discovery to check Express, commands, routes and SQLite before running.'
   return {detected,checks,roots:roots.slice(0,12),count:roots.length,message}
 }

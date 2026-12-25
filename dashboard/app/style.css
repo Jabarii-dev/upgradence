@@ -114,3 +114,23 @@ table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:15px 8px
 .comparison tbody th{vertical-align:top;color:var(--ink)}
 .comparison section{border-left:2px solid #32584e;padding-left:16px;gap:7px}
 .comparison .btn{margin-bottom:12px}
+
+.migrationScope{padding:0;border:0;width:100%}
+.smart,.queue{margin-top:18px}
+.smart .sectionHead,.queue .actions,.appTitle{flex-wrap:wrap}
+.appRow{padding:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);overflow-wrap:anywhere}
+.appRow+.appRow{margin-top:10px}
+.appTitle,.appTitle label{display:flex;align-items:center;gap:10px}
+.appTitle{justify-content:space-between;margin-bottom:8px}
+.appTitle label{cursor:pointer;flex-direction:row}
+.appTitle input[type=checkbox]{flex:none;width:18px;height:18px;accent-color:var(--mint)}
+.appRow strong{font-size:14px}
+.appRow p{font-size:14px;margin:4px 0 0}
+.appRow .state{font-size:13px;font-weight:600;color:var(--sub)}
+.appRow .eligible{color:var(--mint)}
+.appRow .review{color:var(--amber)}
+.appRow .unsupported{color:var(--red)}
+.queue button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+.queue button,.migrationScope h2,.smart code{overflow-wrap:anywhere;white-space:normal}
+.smart code{color:var(--ink)}
+.smart details[open] summary,fieldset details[open]>summary{margin-bottom:12px}

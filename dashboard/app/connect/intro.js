@@ -29,7 +29,7 @@ export function Requirements(){
  <details><summary><I n="box"/><strong>Repository requirements</strong><span>Public · Node.js 22 · Express 4 · npm · SQLite</span><I n="chevron"/></summary>
  <div className="pad stack"><p>Choose a personal public repository you own. For React + Node, set the profile root to the standalone backend directory, such as <code>server</code>. Only the backend is verified. Shared npm workspaces and frontend-only apps are unsupported.</p>
  <p>Use Express 4 with a matching npm lockfile, an original test suite, a node start script and resettable SQLite (node:sqlite or better-sqlite3 12.6.2 or 12.11.1). Plain JavaScript without a build script gets an entry syntax check. Discovery follows literal routes and CommonJS router mounts. Review inferred settings before running.</p>
- <p>Use Discover repository to locate an npm package and inspect its proposed profile. Review auth, writes and reset before execution. Use up to 60 text files (500 KB each, 1.2 MB total), 800 lockfile entries and 20 synthetic HTTP probes. Fallback analysis is limited to a 32 KB source file and 40 sites.</p>
+ <p>Use Smart Discovery to locate an npm package and inspect its proposed profile. Review auth, writes and reset before execution. Use up to 60 text files (500 KB each, 1.2 MB total), 800 lockfile entries and 20 synthetic HTTP probes. Fallback analysis is limited to a 32 KB source file and 40 sites.</p>
  <p><a href={repo+'-demo-shop/fork'} target="_blank" rel="noreferrer">Fork the demo shop ↗</a> to your personal account. Keep the default name, connect GitHub and install Upgradence on your fork. Select it to load its verification profile automatically.</p></div></details></section>
 }
 export default function Intro({state,busy}){

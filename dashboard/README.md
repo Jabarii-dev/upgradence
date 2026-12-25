@@ -6,8 +6,8 @@
 
 1. Sign in with GitHub. Jabarii-dev owns the GitHub App. Every user signs in as themselves.
 2. Install Upgradence on selected personal public repositories. The app requests repository contents and pull request write permissions for publication. GitHub Actions is read-only and unrelated to the OAuth flow.
-3. Select an installed repository. Supply a synthetic verification profile based on the [examples](../profiles). Set root to . for an application at the repository root. Do not include actual credentials or customer data.
-4. Check compatibility. Verify the source revision and the proposed number of changes. Start the migration to build and test both versions in separate temporary Vercel sandboxes.
+3. Select an installed repository and use Smart Discovery. It checks up to 12 npm packages in a complete tree of up to 4,000 entries. Eligible means static preflight passed. Runtime behavior still needs verification. One eligible package opens automatically. With several, select the backends to review. Manual selection checks a discovered or custom relative path within five folders under the same policy. No repository code runs during discovery.
+4. Review each profile, check compatibility and inspect the proposed requests. Authorize each run separately, including any Gemini consent. The tab queues approved jobs one at a time with at least 61 seconds between starts. Each app has separate results and approval. Keep the tab open and download evidence before changing selection. If the base commit changes, rediscover before running.
 5. Review the old and new files, selected HTTP fields, database snapshots and comparison. Download the evidence before leaving. The hosted run is synchronous and the review is kept in the current tab.
 6. On PASS only, type the repository name and explicitly authorize the draft within 20 minutes. If the base revision has changed, rerun. Upgradence creates a new branch and draft PR. If branch creation succeeds and PR creation fails, the branch remains for manual recovery. No automatic merge or deployment.
 
