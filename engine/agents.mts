@@ -5,7 +5,7 @@ import {planSchema,proposalFor} from './policy.mts'
 import {changes} from './rules.mts'
 
 export const modelId='gemini-3.5-flash-lite'
-export function agents(key:string,source:string,record:(data:object)=>void,file:string) {
+export function agents(key:string,source:string,record:(data:object)=>void,file:string,deadline=Infinity) {
   const patchSchema=proposalFor(file)
   const model=createGoogleGenerativeAI({apiKey:key})(modelId)
   const guide='https://expressjs.com/en/guide/migrating-5/'
@@ -16,7 +16,7 @@ ${source.split('\n').map((s,i)=>i+1+' '+s).join('\n')}`
   async function ask<T>(role:string,schema:z.ZodType<T>,task:string) {
     const start=Date.now()
     const result=await generateText({model,output:Output.object({schema}),prompt:context+'\n'+task,
-      maxRetries:0,abortSignal:AbortSignal.timeout(90000)})
+      maxRetries:0,maxOutputTokens:4096,abortSignal:AbortSignal.timeout(Math.max(1,Math.min(90000,deadline-start)))})
     const {inputTokens,outputTokens,totalTokens}=result.totalUsage
     record({role,model:modelId,guide,inputTokens,outputTokens,totalTokens,ms:Date.now()-start})
     return result.output

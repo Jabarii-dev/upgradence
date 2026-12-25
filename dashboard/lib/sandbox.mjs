@@ -1,11 +1,11 @@
 import {Sandbox} from '@vercel/sandbox'
 import harness from './shared/harness.json' with {type:'json'}
-import {isDeepStrictEqual} from 'node:util'
+import {Blocked,CheckFailed,repair} from './repair.mjs'
 import {createHash} from 'node:crypto'
 import {profile,inspect} from './shared/compat.mjs'
-import {apply} from './shared/policy.mjs'
 
-export class Blocked extends Error {}
+
+export {Blocked}
 export const hash=s=>createHash('sha256').update(s).digest('hex')
 export function validate(p,files){
   p=profile.parse(p)
@@ -33,7 +33,8 @@ async function evaluate(files,p,upgrade){
       const r=await user.runCommand('timeout',['55',cmd,...args])
       if(r.exitCode!==0){
         if(!process.env.VERCEL) console.warn(label,(await r.stderr()).slice(-350))
-        throw new Blocked(stage+' failed while '+label+' (exit '+r.exitCode+').')
+        const Failure=upgrade&&['building','running original tests'].includes(label)&&r.exitCode!==124?CheckFailed:Blocked
+        throw new Failure(stage+' failed while '+label+' (exit '+r.exitCode+').')
       }
     }
     const manifests=['package.json','package-lock.json']
@@ -68,7 +69,8 @@ async function evaluate(files,p,upgrade){
     const probe=await vm.runCommand('timeout',['45','node','observer.cjs'])
     if(probe.exitCode!==0){
       if(!process.env.VERCEL)console.warn((await probe.stderr()).slice(-450))
-      throw new Blocked(stage+' replay failed. Confirm the server listens on PORT and seeds the configured SQLite file.')
+      const Failure=upgrade&&probe.exitCode!==124?CheckFailed:Blocked
+      throw new Failure(stage+' replay failed. Confirm the server listens on PORT and seeds the configured SQLite file.')
     }
     const output=await probe.stdout()
     if(output.length>160000)throw new Blocked('Replay results exceed the review size limit.')
@@ -81,18 +83,6 @@ async function evaluate(files,p,upgrade){
     throw new Blocked(stage+' blocked while '+step+'.')
   }finally{if(vm)await vm.stop().catch(()=>{})}
 }
-export async function migrate(files,p){
-  const plan=validate(p,files)
-  const next=new Map(files)
-  const pkg=JSON.parse(files.get('package.json'))
-  pkg.dependencies.express='5.3.0'
-  for(const deps of [pkg.dependencies,pkg.devDependencies])if(deps?.['@types/express'])deps['@types/express']='5.0.6'
-  next.set('package.json',JSON.stringify(pkg,null,2)+'\n')
-  next.set(p.source,apply(files.get(p.source),{file:p.source,edits:plan.edits}))
-  const before=await evaluate(files,p,false)
-  if(before.observations.some((o,i)=>o.http.status!==p.cases[i].expected||!isDeepStrictEqual(o.seed,before.observations[0].seed)))
-    throw new Blocked('Baseline failed the expected statuses or deterministic seed check.')
-  const after=await evaluate(next,p,true)
-  const cases=before.observations.map((a,i)=>({name:a.name,match:isDeepStrictEqual(a,after.observations[i]),before:a,after:after.observations[i]}))
-  return {verdict:cases.every(c=>c.match)?'PASS':'REJECT',cases,ms:[before.ms,after.ms],files:Object.fromEntries([p.source,'package.json','package-lock.json'].map(f=>[f,next.get(f)]))}
+export async function migrate(files,p,mode='rules'){
+  return repair(files,p,validate(p,files),mode,evaluate)
 }

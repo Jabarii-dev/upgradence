@@ -81,7 +81,8 @@ export async function approve(gh,session,review,ticket,confirm){
   requireOK(ref.sha===head.sha,'Base changed before branch creation. Run again.')
   await gh(path+'/git/refs',{ref:'refs/heads/'+branch,sha:commit.sha})
   try{
-    const body='## Upgradence verification\n\nExpress '+review.version+' to 5.3.0. Both versions built and passed the repository test command. All '+review.cases.length+' configured HTTP and SQLite cases matched.\n\nBase commit: '+head.sha+'\n\nReview SHA-256: '+grant.digest+'\n\nOnly the configured synthetic cases were checked. Review before merging.'
+    const method=review.trace?.mode==='gemini'?'Gemini ('+review.trace.model+'), '+review.trace.attempts.length+' proposal(s)':'Deterministic rules'
+    const body='## Upgradence verification\n\nExpress '+review.version+' to 5.3.0. Both versions built and passed the repository test command. All '+review.cases.length+' configured HTTP and SQLite cases matched.\n\nRepair method: '+method+'\n\nBase commit: '+head.sha+'\n\nReview SHA-256: '+grant.digest+'\n\nOnly the configured synthetic cases were checked. Review before merging.'
     const pr=await gh(path+'/pulls',{title:'Migrate Express to 5.3.0',head:branch,base:head.branch,draft:true,body})
     return {url:pr.html_url,draft:pr.draft}
   }catch{throw new Blocked('Branch '+branch+' was created. GitHub did not confirm a draft. Check the repository before retrying.')}

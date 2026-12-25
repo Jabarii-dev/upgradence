@@ -1,3 +1,4 @@
+import {repairMode} from '../../../../lib/repair.mjs'
 import {NextResponse} from 'next/server'
 import {randomUUID} from 'node:crypto'
 import {origin,open,seal,requireOK,random,challenge,github,repositories,authorize,checkout,approve} from '../../../../lib/github.mjs'
@@ -62,13 +63,14 @@ async function route(req,{params}){
  requireOK(['check','run'].includes(action),'Unsupported action.')
  const head=await authorize(gh,session.uid,input.repo)
  const {files,p,plan,prefix}=await checkout(gh,head,input.profile)
- if(action==='check')return json({head,plan,profileHash:hash(JSON.stringify(p))})
+ if(action==='check')return json({head,plan,gemini:!!process.env.GEMINI_API_KEY?.trim(),profileHash:hash(JSON.stringify(p))})
  requireOK(head.sha===input.sha&&input.profileHash===hash(JSON.stringify(p)),'Source or profile changed. Check compatibility again.')
  requireOK(!busy.has(session.uid)&&Date.now()-(recent.get(session.uid)||0)>60000,'Wait a minute before starting another run.')
+ const mode=repairMode(input)
  busy.add(session.uid)
  recent.set(session.uid,Date.now())
  try{
-   const result=await migrate(files,p)
+   const result=await migrate(files,p,mode)
    const originals=Object.fromEntries(Object.keys(result.files).map(f=>[f,files.get(f)]))
    const review={id:randomUUID(),head,prefix,version:plan.version,profileHash:input.profileHash,originals,...result}
    const digest=hash(JSON.stringify(review))
