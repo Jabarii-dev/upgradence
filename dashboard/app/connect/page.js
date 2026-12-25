@@ -1,4 +1,5 @@
 'use client'
+import {Findings} from '../discovery'
 import Intro,{Requirements} from './intro'
 import {Review} from './review'
 import {Shell,I,Versions,Badge} from '../workspace'
@@ -17,13 +18,19 @@ export default function Connect(){
  const [state,set]=useState(null),[repo,choose]=useState(''),[profile,edit]=useState(''),[checked,check]=useState(null)
  const [packet,review]=useState(null),[confirm,sign]=useState(''),[link,done]=useState(''),[busy,wait]=useState(''),[error,warn]=useState('')
  const [gemini,optIn]=useState(false)
+ const [scan,show]=useState(null),[reviewed,accept]=useState(false)
+ function inspect(root){
+   reset()
+   task('Inspecting pinned source without running it',async()=>show(await api('scan',{repo,root})))
+ }
+ const [inferred,setInferred]=useState(false)
  const run=packet?.review
  async function task(label,fn){
    wait(label);warn('')
    try{await fn()}catch(e){warn(e instanceof SyntaxError?'Enter a valid JSON profile.':e.message)}finally{wait('')}
  }
- function reset(){optIn(false);review(null);check(null);sign('');done('');warn('')}
- function select(name){reset();choose(name);edit(name.endsWith('/upgradence-demo-shop')?json(shop.p):'')}
+ function reset(){setInferred(false);accept(false);optIn(false);review(null);check(null);sign('');done('');warn('')}
+ function select(name){reset();show(null);choose(name);edit(name.endsWith('/upgradence-demo-shop')?json(shop.p):'')}
  useEffect(()=>{task('Checking GitHub connection',async()=>{
    const s=await api('status')
    set(s)
@@ -31,7 +38,7 @@ export default function Connect(){
    if(s.repos?.length)select(s.repos[0].name)
  })},[])
  useEffect(()=>{if(!busy && (checked||error))document.querySelector(error?'[role=alert]':link?'.published':run?'.report':'.verification')?.scrollIntoView({block:'start'})},[checked,run,busy,error,link])
- const input=()=>({repo,profile:JSON.parse(profile)})
+ const input=()=>({repo,profile:JSON.parse(profile),inferred})
  const stage=link?4:packet?.ticket?3:run?2:checked?1:0
  return <Shell>
  {error&&<div role="alert">{error} <a href="/api/github/login">Reconnect</a></div>}
@@ -45,20 +52,29 @@ export default function Connect(){
  {state.repos.length===0?<><p>Install Upgradence on a public repository you own, then refresh this page.</p><div className="actions"><a className="btn primary" href={state.install}>Choose repositories on GitHub ↗</a><a href="/connect">Refresh</a></div></>:
  <fieldset disabled={!!busy} className="stack">
  <div className="repoRow"><label>GitHub repository<select value={repo} onChange={e=>select(e.target.value)}>{state.repos.map(r=><option key={r.id}>{r.name}</option>)}</select></label><a href="/connect">Refresh</a></div>
+ <button onClick={()=>inspect()}><I n="pulse"/>Discover repository</button>
+ {scan?.packages&&<><p>Multiple npm packages found. Choose the backend to inspect.</p><div className="actions">{scan.packages.map(root=><button key={root} onClick={()=>inspect(root)}>{root}</button>)}</div></>}
+ {scan?.report&&<><Findings report={scan.report}/><button onClick={()=>{reset();setInferred(true);edit(json(scan.report.candidate))}}>Load inferred profile for review</button><p>Loading replaces the editor contents. Keep your curated cases for broader coverage. Complete any missing fields before checking compatibility.</p></>}
  <h3>Verification profile</h3>
  <p>Define how to start your app and which requests to verify. Use <code>.</code> for a standalone app or the backend folder for a full-stack repo. Use synthetic data only. Never include credentials.</p>
  <div className="actions"><button onClick={()=>{reset();edit(json(shop.p))}}>Shop profile</button><button onClick={()=>{reset();edit(json(reading.p))}}>Reading list</button>
  <label className="btn upload"><I n="doc"/>Load JSON<input type="file" aria-label="Load verification JSON" accept=".json" onChange={async e=>{const file=e.target.files[0];if(!file)return;reset();if(file.size>=40000)return warn('Choose a profile smaller than 40 KB.');try{edit(await file.text())}catch{warn('Unable to read the profile.')}}}/></label></div>
- <textarea aria-label="Verification profile" placeholder="Paste JSON or select a profile above" value={profile} onChange={e=>{reset();edit(e.target.value)}} spellCheck={false}/>
- <button disabled={!profile.trim()} className="primary" onClick={()=>task('Checking repository',async()=>{reset();check(await api('check',input()))})}>Check compatibility<I n="arrow"/></button></fieldset>}</section>
+ <textarea aria-label="Verification profile" placeholder="Discover your app, paste JSON or select a profile above" value={profile} onChange={e=>{reset();edit(e.target.value)}} spellCheck={false}/>
+ <button disabled={!profile.trim()} className="primary" onClick={()=>task('Checking repository',async()=>{reset();setInferred(inferred);check(await api('check',input()))})}>Check compatibility<I n="arrow"/></button></fieldset>}</section>
  <aside className="panel pad stack"><small className="eyebrow">Migration target</small><Versions from={checked?.plan.version||'4.x'}/>
  <p>{checked?checked.head.repo+' · '+checked.head.sha.slice(0,8):'Check compatibility to resolve your pinned version.'}</p>
  {checked&&<><Badge value="PASS" label="Compatible"/><strong>{checked.plan.edits.length} editable lines · {checked.plan.cases} probes</strong></>}
  <hr/><h3 className="line"><I n="shield"/>Review before publishing</h3><p>Only verified changes can reach draft approval. You control branch creation. No automatic merge or deployment.</p><a href={state.install}>GitHub App settings ↗</a>
  </aside></div>
  {checked&&<section className="panel pad stack verification"><h2>Verify migration</h2><p>Run both builds, original tests and HTTP / SQLite checks in isolated sandboxes. Rules mode is the default. Keep this tab open for up to several minutes.</p>
+ <Findings report={checked.report}/>
+ <details><summary>Inspect {checked.suggested.proposals.length} proposed probes<I n="chevron"/></summary>
+ <p>Generated probes supplement your {checked.plan.cases} reviewed cases. Only stable results from two isolated Express 4 captures become expectations.</p>
+ {checked.suggested.proposals.map(({proposal,kind,endpoint})=><div key={proposal.name}><strong>{kind} · {endpoint}</strong><pre>{json(proposal.request)}</pre></div>)}
+ {checked.suggested.rejected.map((c,i)=><p key={i}>{c.endpoint} · {c.reason}</p>)}</details>
+ <label className="share"><input type="checkbox" checked={reviewed} disabled={!!busy||!!link} onChange={e=>accept(e.target.checked)}/><span>I reviewed the profile, synthetic auth, reset and proposed requests. I authorize these requests, including any writes, against disposable seeded data only.</span></label>
  {checked.gemini?<label className="share"><input type="checkbox" disabled={!!busy||!!link} checked={gemini} onChange={e=>{optIn(e.target.checked);review(null);sign('')}}/><span><strong>Use Gemini autonomous repair</strong><br/>I authorize sending <code>{checked.plan.source}</code> and limited repair diagnostics to Google Gemini for this run. Use only synthetic, secret-free code. Gemini can propose up to three patches. Each must pass independent checks.</span></label>:<p>Gemini is unavailable. Rules mode is available.</p>}
- <button className="primary" disabled={!!busy||!!link} onClick={()=>task(gemini?'Checking baseline and dependency bump, then running Gemini repair and verification…':'Running isolated baseline and candidate checks…',async()=>{review(null);sign('');const mode=gemini?'gemini':'rules';optIn(false);review(await api('run',{...input(),mode,consent:gemini,sha:checked.head.sha,profileHash:checked.profileHash}))})}>{gemini?'Run Gemini repair':'Run migration'}</button></section>}
+ <button className="primary" disabled={!reviewed||!!busy||!!link} onClick={()=>task(gemini?'Checking baseline and dependency bump, then running Gemini repair and verification…':'Running isolated baseline and candidate checks…',async()=>{review(null);sign('');const mode=gemini?'gemini':'rules';optIn(false);accept(false);review(await api('run',{...input(),reviewed,discoveryHash:checked.discoveryHash,mode,consent:gemini,sha:checked.head.sha,profileHash:checked.profileHash}))})}>{gemini?'Run Gemini repair':'Run migration'}</button></section>}
 
  {run&&<Review packet={packet} profile={input().profile}/>}
  {packet?.ticket&&<section className="panel pad stack published"><h2>{link?'Draft created':'Authorize a draft pull request'}</h2>

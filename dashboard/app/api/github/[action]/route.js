@@ -1,7 +1,9 @@
+import {isDeepStrictEqual} from 'node:util'
+import {discover,propose} from '../../../../lib/discovery.mjs'
 import {repairMode} from '../../../../lib/repair.mjs'
 import {NextResponse} from 'next/server'
 import {randomUUID} from 'node:crypto'
-import {origin,open,seal,requireOK,random,challenge,github,repositories,authorize,checkout,approve} from '../../../../lib/github.mjs'
+import {origin,open,seal,requireOK,random,challenge,github,repositories,authorize,checkout,approve,scan} from '../../../../lib/github.mjs'
 import {Blocked,migrate,hash} from '../../../../lib/sandbox.mjs'
 export const runtime='nodejs'
 export const maxDuration=270
@@ -60,17 +62,24 @@ async function route(req,{params}){
  requireOK(req.method==='POST','POST required.')
  const input=await req.json()
  if(action==='approve')return json(await approve(gh,session,input.review,input.ticket,input.confirm))
- requireOK(['check','run'].includes(action),'Unsupported action.')
+ requireOK(['scan','check','run'].includes(action),'Unsupported action.')
  const head=await authorize(gh,session.uid,input.repo)
+ if(action==='scan')return json(await scan(gh,head,input.root))
  const {files,p,plan,prefix}=await checkout(gh,head,input.profile)
- if(action==='check')return json({head,plan,gemini:!!process.env.GEMINI_API_KEY?.trim(),profileHash:hash(JSON.stringify(p))})
+ const inferred=input.inferred===true
+ const report=discover(files,p.root,inferred?undefined:p)
+ if(inferred)requireOK(report.valid&&isDeepStrictEqual(report.candidate,p),'Inferred profile changed. Discover the app again.')
+ const suggested=propose(report,p,true)
+ const discoveryHash=hash(JSON.stringify({inferred,suggested}))
+ if(action==='check')return json({head,plan,report,suggested,discoveryHash,gemini:!!process.env.GEMINI_API_KEY?.trim(),profileHash:hash(JSON.stringify(p))})
  requireOK(head.sha===input.sha&&input.profileHash===hash(JSON.stringify(p)),'Source or profile changed. Check compatibility again.')
  requireOK(!busy.has(session.uid)&&Date.now()-(recent.get(session.uid)||0)>60000,'Wait a minute before starting another run.')
+ requireOK(input.reviewed===true&&input.discoveryHash===discoveryHash,'Review the profile and proposed probes again.')
  const mode=repairMode(input)
  busy.add(session.uid)
  recent.set(session.uid,Date.now())
  try{
-   const result=await migrate(files,p,mode)
+   const result=await migrate(files,p,mode,head.sha,undefined,inferred)
    const originals=Object.fromEntries(Object.keys(result.files).map(f=>[f,files.get(f)]))
    const review={id:randomUUID(),head,prefix,version:plan.version,profileHash:input.profileHash,originals,...result}
    const digest=hash(JSON.stringify(review))

@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "discover": "node engine/discover.mjs",
+    "evaluate:three": "node --experimental-strip-types engine/compare-projects.mjs",
     "migrate": "node --experimental-strip-types engine/project.mts",
     "test": "node --experimental-strip-types --test engine/test.mts",
     "trace": "node --experimental-strip-types engine/trace.mts",

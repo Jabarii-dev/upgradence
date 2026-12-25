@@ -1,3 +1,4 @@
+import {protect,digest,discover} from './discovery.mjs'
 import {Sandbox} from '@vercel/sandbox'
 import harness from './shared/harness.json' with {type:'json'}
 import {Blocked,CheckFailed,repair} from './repair.mjs'
@@ -19,6 +20,15 @@ export function validate(p,files){
   }
   for(const group of [pkg.dependencies,pkg.devDependencies,pkg.optionalDependencies])
     for(const version of Object.values(group||{}))if(!/^[~^]?\d+\.\d+\.\d+([+-][.\w-]+)?$/.test(version))throw new Blocked('Use npm registry semver dependencies.')
+  if(Object.keys(pkg.scripts).some(key=>/^(pre|post)(test|build|install)$/.test(key)))throw new Blocked('Lifecycle hooks outside the reviewed commands are unsupported.')
+  if(!files.has(p.entry)&&![...files.keys()].some(file=>file.endsWith('/'+p.entry.split('/').at(-1).replace(/\.js$/,'.ts'))))throw new Blocked('Entry point is missing. Review the compiled start path.')
+  const report=discover(files,p.root,p)
+  if(!report.routes.some(r=>r.file===p.source)||!files.has(p.entry)&&!p.entry.endsWith('.js'))throw new Blocked('Select a module with direct Express routes and a Node entry point.')
+  if(!report.keys.includes(p.database)||p.tables.some(t=>!report.tables.includes(t)))throw new Blocked('Confirm SQLite environment variable and literal CREATE TABLE statements.')
+  if(p.cases.some(c=>!report.routes.some(r=>r.method===c.request.method&&r.path.split('/').length===c.request.path.split('?')[0].split('/').length&&r.path.split('/').every((part,i)=>part.startsWith(':')||part===c.request.path.split('?')[0].split('/')[i]))))throw new Blocked('A case points outside detected Express routes.')
+  if(p.cases.some(c=>/\.\.|%2e|%2f|%5c|^\/\//i.test(c.request.path)||c.request.body?.length>8192||c.request.user&&!p.testJwt))throw new Blocked('Unsafe path, oversized body or missing synthetic auth.')
+  if([...files.values()].some(text=>/-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[a-zA-Z0-9]{30,}|AIza[\w-]{35}|AKIA[A-Z0-9]{16}/.test(text)))throw new Blocked('Remove potential credentials from this app before running.')
+  if([pkg.scripts.build,pkg.scripts.test].some(cmd=>/[;&|\x60<>$]|\b(curl|wget|npx|powershell|eval)\b/.test(cmd)))throw new Blocked('Use a simple offline build and test command.')
   return plan
 }
 async function evaluate(files,p,upgrade){
@@ -32,7 +42,7 @@ async function evaluate(files,p,upgrade){
       step=label
       const r=await user.runCommand('timeout',['55',cmd,...args])
       if(r.exitCode!==0){
-        if(!process.env.VERCEL) console.warn(label,(await r.stderr()).slice(-350))
+        if(!process.env.VERCEL) console.warn(label,r.exitCode)
         const Failure=upgrade&&['building','running original tests'].includes(label)&&r.exitCode!==124?CheckFailed:Blocked
         throw new Failure(stage+' failed while '+label+' (exit '+r.exitCode+').')
       }
@@ -51,7 +61,7 @@ async function evaluate(files,p,upgrade){
     await run('installing locked packages','npm',['ci',...flags])
     const native=JSON.parse(files.get('package-lock.json')).packages['node_modules/better-sqlite3']
     if(native){
-      if(native.version!=='12.11.1'||native.resolved!=='https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-12.11.1.tgz')throw new Blocked('Unsupported SQLite binary version.')
+      if(native.integrity!=='sha512-dq9AtApgg5PGFtBzPFSBl3HZQjHok5gaQCM6zh2Yk0aSmDCs1CbnVI8/HgASQkNKsWFpseIO9beg5xxpYhbIfA=='||native.version!=='12.11.1'||native.resolved!=='https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-12.11.1.tgz')throw new Blocked('Unsupported SQLite binary version.')
       await vm.updateNetworkPolicy({allow:['github.com','release-assets.githubusercontent.com','objects.githubusercontent.com']})
       await run('preparing SQLite','npm',['rebuild','better-sqlite3'])
     }
@@ -68,7 +78,7 @@ async function evaluate(files,p,upgrade){
     step='checking HTTP and SQLite'
     const probe=await vm.runCommand('timeout',['45','node','observer.cjs'])
     if(probe.exitCode!==0){
-      if(!process.env.VERCEL)console.warn((await probe.stderr()).slice(-450))
+      if(!process.env.VERCEL)console.warn('Replay exit',probe.exitCode)
       const Failure=upgrade&&probe.exitCode!==124?CheckFailed:Blocked
       throw new Failure(stage+' replay failed. Confirm the server listens on PORT and seeds the configured SQLite file.')
     }
@@ -79,10 +89,41 @@ async function evaluate(files,p,upgrade){
     return {observations,ms:Date.now()-start}
   }catch(e){
     if(e instanceof Blocked)throw e
-    if(!process.env.VERCEL)console.warn(e.name,e.message.slice(0,220))
+    if(!process.env.VERCEL)console.warn(e.name,step)
     throw new Blocked(stage+' blocked while '+step+'.')
   }finally{if(vm)await vm.stop().catch(()=>{})}
 }
-export async function migrate(files,p,mode='rules'){
-  return repair(files,p,validate(p,files),mode,evaluate)
+export async function migrate(files,p,mode='rules',revision,runner=evaluate,inferred=false){
+  const started=Date.now()
+  const plan=validate(p,files)
+  const timings=[]
+  const vault=await protect(files,p,revision,async draft=>{
+    const capture=await runner(new Map(files),draft,false)
+    timings.push(capture.ms)
+    return capture.observations
+  },true,inferred).catch(e=>{
+    if(e instanceof Blocked)throw e
+    throw new Blocked('Baseline could not be frozen. Check expected statuses, repeatability and database resets.')
+  })
+  const frozen=vault.open()
+  const guarded=async (input,config,upgrade)=>{
+    const original=vault.open()
+    if(digest(config)!==digest(original.profile))throw new Blocked('Protected profile changed.')
+    if(!upgrade)return {observations:original.observations,ms:timings.reduce((a,b)=>a+b,0)}
+    const permitted=new Set([config.source,'package.json','package-lock.json'])
+    const verify=()=>{
+      if(input.size!==files.size||[...files].some(([name,text])=>!input.has(name)||!permitted.has(name)&&input.get(name)!==text))
+        throw new Blocked('Protected repository file changed.')
+    }
+    verify()
+    const candidate=await runner(input,original.profile,true)
+    verify()
+    vault.open()
+    return candidate
+  }
+  const result=await repair(files,frozen.profile,plan,mode,guarded)
+  result.trace.elapsedMs=Date.now()-started
+  const {observations,profile:verified,...evidence}=vault.open()
+  result.discovery={...evidence,hash:vault.hash,harness:digest(harness),timings,requests:verified.cases,baseline:observations}
+  return result
 }

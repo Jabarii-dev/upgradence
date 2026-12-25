@@ -1,0 +1,19 @@
+[
+  {
+    "name": "Shop",
+    "repo": ".runs/shop-main",
+    "commit": "762c7e04e42145adb8320fa52bb63e79dc9c5391",
+    "manual": "profiles/shop.json"
+  },
+  {
+    "name": "Reading list",
+    "repo": ".runs/library",
+    "commit": "4da524eef22a01fed59ecc52106f8ed0bfde2a00",
+    "manual": "profiles/reading.json"
+  },
+  {
+    "name": "Parcel desk",
+    "repo": ".runs/dispatch-repo",
+    "commit": "e75377a407254d08d3c5059a1063b8cae349c198"
+  }
+]

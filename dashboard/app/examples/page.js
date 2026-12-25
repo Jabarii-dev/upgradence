@@ -1,5 +1,6 @@
 'use client'
 import {useState,useEffect} from 'react'
+import Matrix from './matrix'
 import shop from '../../samples/shop.json'
 import reading from '../../samples/reading.json'
 import {Shell,I,Versions,Badge,Metrics,Download,Pair,Cases,json,repo} from '../workspace'
@@ -46,9 +47,9 @@ export default function Dashboard(){
  <p>The hosted replay uses reviewed sample modules, Node SQLite and a shop adapter. It runs without calling a model or executing arbitrary repository code.</p>
  {live&&<Download name={project+'-replay'} data={live}>Download replay results</Download>}
  <small>Recorded Docker result</small><pre>{json(result)}</pre></article>}
- {tab===3&&<article className="panel pad stack"><h2>Shop API benchmark</h2><p>One recorded comparison on the shop only. Verification stopped at failed checks.</p>
+ {tab===3&&<><Matrix/><article className="panel pad stack"><h2>Earlier shop benchmark · patch replay</h2><p>One recorded comparison on the shop only. Verification stopped at failed checks.</p>
  <table><thead><tr><th>Method</th><th>Outcome</th><th>Duration</th></tr></thead><tbody>
  {['Dependency bump','Official recipe','Gemini patch replay'].map((t,i)=><tr key={t}><td>{t}</td><td className={i===2?'ok':'bad'}>{['Tests failed','Build failed','14/14 matched'][i]}</td><td>{[20.62,17.38,39.59][i]} s</td></tr>)}</tbody></table>
- <p>The original Gemini run used 9,358 tokens in 139.36 seconds. Proposal 1 failed edit policy. Proposal 2 passed the original tests but returned 500 on empty and unparsed requests. Proposal 3 restored both 400 responses.</p></article>}
+ <p>The original Gemini run used 9,358 tokens in 139.36 seconds. Proposal 1 failed edit policy. Proposal 2 passed the original tests but returned 500 on empty and unparsed requests. Proposal 3 restored both 400 responses.</p></article></>}
  </Shell>
 }

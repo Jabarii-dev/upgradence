@@ -1,0 +1,2459 @@
+{
+  "row": {
+    "name": "Reading list",
+    "commit": "4da524eef22a01fed59ecc52106f8ed0bfde2a00",
+    "root": ".",
+    "source": "lib/routes.cjs",
+    "from": "4.22.3",
+    "to": "5.3.0",
+    "profile": "supplied cases, discovered root",
+    "discovery": {
+      "root": ".",
+      "commands": {
+        "build": "node --check lib/routes.cjs",
+        "test": "node --test",
+        "start": "node index.cjs"
+      },
+      "express": "4.22.3",
+      "lockVersion": 3,
+      "manifest": "package.json",
+      "lock": "package-lock.json",
+      "sources": [
+        "lib/routes.cjs"
+      ],
+      "entry": "index.cjs",
+      "tests": [
+        "test/library.test.cjs"
+      ],
+      "docs": [],
+      "routes": [
+        {
+          "file": "lib/routes.cjs",
+          "method": "GET",
+          "path": "/books",
+          "line": 10,
+          "fields": [],
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": []
+        },
+        {
+          "file": "lib/routes.cjs",
+          "method": "POST",
+          "path": "/books",
+          "line": 11,
+          "object": "book",
+          "fields": [
+            "title"
+          ],
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": []
+        },
+        {
+          "file": "lib/routes.cjs",
+          "method": "DELETE",
+          "path": "/books/:id",
+          "line": 20,
+          "fields": [],
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": []
+        }
+      ],
+      "tables": [
+        "books"
+      ],
+      "keys": [
+        "LIBRARY_FILE"
+      ],
+      "unknowns": [
+        "Only explicitly approved synthetic writes may run. Destructive routes require manual cases.",
+        "Review the suggested GET status against the original tests before capture."
+      ],
+      "valid": true,
+      "provenance": {
+        "root": "inferred",
+        "source": "inferred",
+        "entry": "inferred",
+        "database": "inferred",
+        "tables": "inferred",
+        "cases": "inferred"
+      },
+      "confidence": {
+        "manifest": "direct",
+        "routes": "static literals only",
+        "reset": "requires two matching captures",
+        "auth": "manual only"
+      },
+      "candidate": {
+        "root": ".",
+        "source": "lib/routes.cjs",
+        "entry": "index.cjs",
+        "database": "LIBRARY_FILE",
+        "tables": [
+          "books"
+        ],
+        "cases": [
+          {
+            "name": "read-1",
+            "request": {
+              "method": "GET",
+              "path": "/books"
+            },
+            "expected": 200
+          }
+        ]
+      }
+    },
+    "hash": "3d9684021f9a3279c2b40a168494c6a86d146a79807fbf4b62307637a209240a",
+    "harness": "264bdaafb77dd990c3b94847f727a47d0aaa245ce1f4507d781a6f0b5e012eb2",
+    "baselineImage": "sha256:29d057f9b5552779187b70def2db448e99dedb1512bbe61e19d325d941b4184a",
+    "coverage": [
+      {
+        "method": "GET",
+        "path": "/books",
+        "count": 2
+      },
+      {
+        "method": "POST",
+        "path": "/books",
+        "count": 9
+      },
+      {
+        "method": "DELETE",
+        "path": "/books/:id",
+        "count": 2
+      }
+    ],
+    "accepted": [
+      {
+        "name": "catalog",
+        "origin": "manual",
+        "status": 200
+      },
+      {
+        "name": "create",
+        "origin": "manual",
+        "status": 201
+      },
+      {
+        "name": "nested",
+        "origin": "manual",
+        "status": 201
+      },
+      {
+        "name": "empty",
+        "origin": "manual",
+        "status": 422
+      },
+      {
+        "name": "unparsed",
+        "origin": "manual",
+        "status": 422
+      },
+      {
+        "name": "duplicate",
+        "origin": "manual",
+        "status": 409
+      },
+      {
+        "name": "delete",
+        "origin": "manual",
+        "status": 204
+      },
+      {
+        "name": "missing",
+        "origin": "manual",
+        "status": 404
+      },
+      {
+        "name": "discover-ea0274b79b",
+        "origin": "generated",
+        "endpoint": "GET /books",
+        "kind": "query boundary",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 10,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": []
+        },
+        "status": 200
+      },
+      {
+        "name": "discover-92a542e4ac",
+        "origin": "generated",
+        "endpoint": "POST /books",
+        "kind": "nested form",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 11,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": [
+            "title"
+          ]
+        },
+        "status": 201
+      },
+      {
+        "name": "discover-43767d2179",
+        "origin": "generated",
+        "endpoint": "POST /books",
+        "kind": "unparsed text",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 11,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": [
+            "title"
+          ]
+        },
+        "status": 422
+      },
+      {
+        "name": "discover-8a6d0be2f5",
+        "origin": "generated",
+        "endpoint": "POST /books",
+        "kind": "invalid object",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 11,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": [
+            "title"
+          ]
+        },
+        "status": 422
+      },
+      {
+        "name": "discover-48cfe7a448",
+        "origin": "generated",
+        "endpoint": "POST /books",
+        "kind": "JSON transition",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 11,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": [
+            "title"
+          ]
+        },
+        "status": 201
+      }
+    ],
+    "rejected": [
+      {
+        "endpoint": "POST /books",
+        "kind": "empty",
+        "reason": "Already covered"
+      },
+      {
+        "endpoint": "DELETE /books/:id",
+        "kind": "write",
+        "reason": "Manual only"
+      }
+    ],
+    "captures": 2,
+    "tamper": "rejected",
+    "cells": [
+      {
+        "method": "Bump",
+        "verdict": "REJECT",
+        "attempts": [],
+        "calls": [],
+        "cost": null,
+        "build": "pass",
+        "tests": "failed",
+        "probes": "not reached",
+        "security": "integrity passed",
+        "diffs": [],
+        "ms": 1851,
+        "wallWithSetupMs": 28794
+      },
+      {
+        "method": "Codemod",
+        "verdict": "REJECT",
+        "attempts": [],
+        "calls": [],
+        "cost": null,
+        "build": "pass",
+        "tests": "pass",
+        "probes": "8/13",
+        "security": "integrity passed",
+        "recipe": {
+          "cli": "codemod 2.2.1",
+          "versions": [
+            "v5-migration-recipe/1.1.0--a27844ee4f7b591234228a6e6008da1323012db7c101759fba174a1d3b89afbb",
+            "back-redirect-deprecated/1.0.0--718726e9c952714b7ea4f118c96bac16eb03a331655261cdda877611597c5acc",
+            "explicit-request-params/1.0.0--0eb535e7c682757ad2a361fc8cf204877b6c2b05288541a73086da08b3d464e4",
+            "pluralize-method-names/1.0.0--852623eb685d0354635c6e219f3ec33587b53120de4b5b8a0161784503e7305b",
+            "status-send-order/1.0.0--7655f18b1d1a9cd70f1b03ec9dd18a13e6f56c17a772ee448a2cb2f3a93b2947",
+            "redirect-arg-order/1.0.0--1a615adbe44b91e5a84541ea3b5c0a67b907eada3f0dba8eb73388f656b81c58",
+            "camelcase-sendfile/1.0.0--0fbc4baf2ab09ea4a7e773b31d94556f85741ae717d3bc263f292ff5e50939a8",
+            "route-del-to-delete/1.0.0--8a6188e2592cac51621a8ab0907fff70075d48a05e8ccc5ed27d9d2bb66be53d",
+            "static-dotfiles/1.0.0--03ec6bb2f410b7f0356199d885421284c12ba44e97b55916674f0204a3148780",
+            "static-mime/1.0.0--d7c1739c0629c0e601ef1953264d3816a0e77e97ae0f6e8bbb18a1dadd5bb8f3",
+            "sendfile-options/1.0.0--af1cbd21dd40b3960aad1a864574728039131cfc6140333e817c5f9fe245d6db"
+          ],
+          "changed": [
+            "lib/routes.cjs",
+            "package.json"
+          ]
+        },
+        "diffs": [
+          {
+            "name": "nested",
+            "origin": "manual",
+            "http": [
+              201,
+              422
+            ],
+            "db": [
+              "final"
+            ]
+          },
+          {
+            "name": "empty",
+            "origin": "manual",
+            "http": [
+              422,
+              500
+            ],
+            "db": []
+          },
+          {
+            "name": "unparsed",
+            "origin": "manual",
+            "http": [
+              422,
+              500
+            ],
+            "db": []
+          },
+          {
+            "name": "discover-92a542e4ac",
+            "origin": "generated",
+            "http": [
+              201,
+              422
+            ],
+            "db": [
+              "final"
+            ],
+            "example": {
+              "request": {
+                "method": "POST",
+                "path": "/books",
+                "type": "application/x-www-form-urlencoded",
+                "body": "book[title]=sample"
+              },
+              "before": {
+                "name": "discover-92a542e4ac",
+                "seed": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 201,
+                  "contentType": "application/json; charset=utf-8",
+                  "location": null,
+                  "body": {
+                    "id": 2,
+                    "title": "sample"
+                  }
+                },
+                "final": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    },
+                    {
+                      "id": 2,
+                      "title": "sample"
+                    }
+                  ]
+                }
+              },
+              "after": {
+                "name": "discover-92a542e4ac",
+                "seed": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 422,
+                  "contentType": "application/json; charset=utf-8",
+                  "location": null,
+                  "body": {
+                    "error": "Title required"
+                  }
+                },
+                "final": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "name": "discover-43767d2179",
+            "origin": "generated",
+            "http": [
+              422,
+              500
+            ],
+            "db": [],
+            "example": {
+              "request": {
+                "method": "POST",
+                "path": "/books",
+                "type": "text/plain",
+                "body": "synthetic"
+              },
+              "before": {
+                "name": "discover-43767d2179",
+                "seed": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 422,
+                  "contentType": "application/json; charset=utf-8",
+                  "location": null,
+                  "body": {
+                    "error": "Title required"
+                  }
+                },
+                "final": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                }
+              },
+              "after": {
+                "name": "discover-43767d2179",
+                "seed": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 500,
+                  "contentType": "text/html; charset=utf-8",
+                  "location": null,
+                  "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;book&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /tmp/project/lib/routes.cjs:12:13<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at next (/app/node_modules/router/lib/route.js:163:13)<br> &nbsp; &nbsp;at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)<br> &nbsp; &nbsp;at handle (/app/node_modules/router/index.js:449:11)<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at /app/node_modules/router/index.js:309:15<br> &nbsp; &nbsp;at processParams (/app/node_modules/router/index.js:619:12)<br> &nbsp; &nbsp;at next (/app/node_modules/router/index.js:305:5)<br> &nbsp; &nbsp;at read (/app/node_modules/body-parser/lib/read.js:68:5)</pre>\n</body>\n</html>\n"
+                },
+                "final": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "ms": 6524,
+        "wallWithSetupMs": 33467
+      },
+      {
+        "method": "Gemini",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "build": "pass",
+            "tests": "pass",
+            "security": "integrity passed",
+            "probes": "13/13",
+            "diffs": [],
+            "verdict": "PASS",
+            "patchHash": "4473f30eb65172a17aa963a817ef9286f42406ae512c72d5c54afbf00237b1e8"
+          }
+        ],
+        "calls": [
+          {
+            "role": "planner",
+            "model": "gemini-3.5-flash-lite",
+            "guide": "https://expressjs.com/en/guide/migrating-5/",
+            "inputTokens": 536,
+            "outputTokens": 186,
+            "totalTokens": 722,
+            "ms": 1231
+          },
+          {
+            "role": "patch",
+            "model": "gemini-3.5-flash-lite",
+            "guide": "https://expressjs.com/en/guide/migrating-5/",
+            "inputTokens": 720,
+            "outputTokens": 164,
+            "totalTokens": 884,
+            "ms": 990
+          }
+        ],
+        "cost": null,
+        "build": "pass",
+        "tests": "pass",
+        "probes": "13/13",
+        "security": "integrity passed",
+        "model": "gemini-3.5-flash-lite",
+        "n": 1,
+        "diffs": [],
+        "patchHash": "4473f30eb65172a17aa963a817ef9286f42406ae512c72d5c54afbf00237b1e8",
+        "ms": 7741,
+        "wallWithSetupMs": 34684
+      }
+    ],
+    "targetImage": "sha256:59ff670c493825bf3fe358cad9bd86b6b4365d06fda4449a45777f3734aa2aad",
+    "targetLock": "b0e98bc01ffec968ba73a38d750429ff7801407fcf22c347310751dbc947efd2",
+    "setupMs": 26943,
+    "control": {
+      "method": "Rules control",
+      "verdict": "PASS",
+      "attempts": [],
+      "calls": [],
+      "cost": null,
+      "build": "pass",
+      "tests": "pass",
+      "probes": "13/13",
+      "security": "integrity passed",
+      "diffs": [],
+      "patchHash": "4473f30eb65172a17aa963a817ef9286f42406ae512c72d5c54afbf00237b1e8",
+      "ms": 6323
+    },
+    "totalMs": 49386
+  },
+  "vault": {
+    "revision": "4da524eef22a01fed59ecc52106f8ed0bfde2a00",
+    "manifest": {
+      "index.cjs": "46956d0f538f0b08efddc999ea4e07eeb8029c9c589946df394037af3b1f9dab",
+      "lib/routes.cjs": "89d6592d473ad6fddc94d8794a9a4bd3023e5589a8df05d178ff47d4963c817e",
+      "package-lock.json": "4bcd2ea203e4504cdcc1d9be4c968c6088ce279c312770a4bae20c632bc424ae",
+      "package.json": "3312535c57f094ee1e883455f27d97781ffe82b3297793686144af10adc10457",
+      "test/library.test.cjs": "3e01e391b4d318afd19abe6f0b9747241a043ad362ffe2cbc9dbc46cbb7e3b00"
+    },
+    "profile": {
+      "root": ".",
+      "source": "lib/routes.cjs",
+      "entry": "index.cjs",
+      "database": "LIBRARY_FILE",
+      "tables": [
+        "books"
+      ],
+      "cases": [
+        {
+          "name": "catalog",
+          "expected": 200,
+          "request": {
+            "method": "GET",
+            "path": "/books",
+            "type": null
+          }
+        },
+        {
+          "name": "create",
+          "expected": 201,
+          "request": {
+            "method": "POST",
+            "path": "/books",
+            "type": "application/json",
+            "body": "{\"book\":{\"title\":\"Beloved\"}}"
+          }
+        },
+        {
+          "name": "nested",
+          "expected": 201,
+          "request": {
+            "method": "POST",
+            "path": "/books",
+            "type": "application/x-www-form-urlencoded",
+            "body": "book[title]=Sula"
+          }
+        },
+        {
+          "name": "empty",
+          "expected": 422,
+          "request": {
+            "method": "POST",
+            "path": "/books",
+            "type": null
+          }
+        },
+        {
+          "name": "unparsed",
+          "expected": 422,
+          "request": {
+            "method": "POST",
+            "path": "/books",
+            "type": "text/plain",
+            "body": "raw"
+          }
+        },
+        {
+          "name": "duplicate",
+          "expected": 409,
+          "request": {
+            "method": "POST",
+            "path": "/books",
+            "type": "application/json",
+            "body": "{\"book\":{\"title\":\"Dune\"}}"
+          }
+        },
+        {
+          "name": "delete",
+          "expected": 204,
+          "request": {
+            "method": "DELETE",
+            "path": "/books/1",
+            "type": null
+          }
+        },
+        {
+          "name": "missing",
+          "expected": 404,
+          "request": {
+            "method": "DELETE",
+            "path": "/books/7",
+            "type": null
+          }
+        },
+        {
+          "name": "discover-ea0274b79b",
+          "expected": 200,
+          "request": {
+            "method": "GET",
+            "path": "/books?limit=0"
+          }
+        },
+        {
+          "name": "discover-92a542e4ac",
+          "expected": 201,
+          "request": {
+            "method": "POST",
+            "path": "/books",
+            "type": "application/x-www-form-urlencoded",
+            "body": "book[title]=sample"
+          }
+        },
+        {
+          "name": "discover-43767d2179",
+          "expected": 422,
+          "request": {
+            "method": "POST",
+            "path": "/books",
+            "type": "text/plain",
+            "body": "synthetic"
+          }
+        },
+        {
+          "name": "discover-8a6d0be2f5",
+          "expected": 422,
+          "request": {
+            "method": "POST",
+            "path": "/books",
+            "type": "application/json",
+            "body": "{\"book\":{}}"
+          }
+        },
+        {
+          "name": "discover-48cfe7a448",
+          "expected": 201,
+          "request": {
+            "method": "POST",
+            "path": "/books",
+            "type": "application/json",
+            "body": "{\"book\":{\"title\":\"sample\"}}"
+          }
+        }
+      ]
+    },
+    "observations": [
+      {
+        "name": "catalog",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "create",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "Beloved"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "Beloved"
+            }
+          ]
+        }
+      },
+      {
+        "name": "nested",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "Sula"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "Sula"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "unparsed",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "duplicate",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 409,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Duplicate"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "delete",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 204,
+          "contentType": null,
+          "location": null,
+          "body": ""
+        },
+        "final": {
+          "books": []
+        }
+      },
+      {
+        "name": "missing",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 404,
+          "contentType": "text/plain; charset=utf-8",
+          "location": null,
+          "body": "Not Found"
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-ea0274b79b",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-92a542e4ac",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "sample"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "sample"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-43767d2179",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-8a6d0be2f5",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-48cfe7a448",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "sample"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "sample"
+            }
+          ]
+        }
+      }
+    ],
+    "report": {
+      "root": ".",
+      "commands": {
+        "build": "node --check lib/routes.cjs",
+        "test": "node --test",
+        "start": "node index.cjs"
+      },
+      "express": "4.22.3",
+      "lockVersion": 3,
+      "manifest": "package.json",
+      "lock": "package-lock.json",
+      "sources": [
+        "lib/routes.cjs"
+      ],
+      "entry": "index.cjs",
+      "tests": [
+        "test/library.test.cjs"
+      ],
+      "docs": [],
+      "routes": [
+        {
+          "file": "lib/routes.cjs",
+          "method": "GET",
+          "path": "/books",
+          "line": 10,
+          "fields": [],
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": []
+        },
+        {
+          "file": "lib/routes.cjs",
+          "method": "POST",
+          "path": "/books",
+          "line": 11,
+          "object": "book",
+          "fields": [
+            "title"
+          ],
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": []
+        },
+        {
+          "file": "lib/routes.cjs",
+          "method": "DELETE",
+          "path": "/books/:id",
+          "line": 20,
+          "fields": [],
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": []
+        }
+      ],
+      "tables": [
+        "books"
+      ],
+      "keys": [
+        "LIBRARY_FILE"
+      ],
+      "unknowns": [
+        "Only explicitly approved synthetic writes may run. Destructive routes require manual cases.",
+        "Review the suggested GET status against the original tests before capture."
+      ],
+      "valid": true,
+      "provenance": {
+        "root": "supplied",
+        "source": "supplied",
+        "entry": "supplied",
+        "database": "supplied",
+        "tables": "supplied",
+        "cases": "supplied"
+      },
+      "confidence": {
+        "manifest": "direct",
+        "routes": "static literals only",
+        "reset": "requires two matching captures",
+        "auth": "manual only"
+      },
+      "candidate": {
+        "root": ".",
+        "source": "lib/routes.cjs",
+        "entry": "index.cjs",
+        "database": "LIBRARY_FILE",
+        "tables": [
+          "books"
+        ],
+        "cases": [
+          {
+            "name": "read-1",
+            "request": {
+              "method": "GET",
+              "path": "/books"
+            },
+            "expected": 200
+          }
+        ]
+      }
+    },
+    "coverage": [
+      {
+        "method": "GET",
+        "path": "/books",
+        "count": 2
+      },
+      {
+        "method": "POST",
+        "path": "/books",
+        "count": 9
+      },
+      {
+        "method": "DELETE",
+        "path": "/books/:id",
+        "count": 2
+      }
+    ],
+    "accepted": [
+      {
+        "name": "catalog",
+        "origin": "manual",
+        "status": 200
+      },
+      {
+        "name": "create",
+        "origin": "manual",
+        "status": 201
+      },
+      {
+        "name": "nested",
+        "origin": "manual",
+        "status": 201
+      },
+      {
+        "name": "empty",
+        "origin": "manual",
+        "status": 422
+      },
+      {
+        "name": "unparsed",
+        "origin": "manual",
+        "status": 422
+      },
+      {
+        "name": "duplicate",
+        "origin": "manual",
+        "status": 409
+      },
+      {
+        "name": "delete",
+        "origin": "manual",
+        "status": 204
+      },
+      {
+        "name": "missing",
+        "origin": "manual",
+        "status": 404
+      },
+      {
+        "name": "discover-ea0274b79b",
+        "origin": "generated",
+        "endpoint": "GET /books",
+        "kind": "query boundary",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 10,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": []
+        },
+        "status": 200
+      },
+      {
+        "name": "discover-92a542e4ac",
+        "origin": "generated",
+        "endpoint": "POST /books",
+        "kind": "nested form",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 11,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": [
+            "title"
+          ]
+        },
+        "status": 201
+      },
+      {
+        "name": "discover-43767d2179",
+        "origin": "generated",
+        "endpoint": "POST /books",
+        "kind": "unparsed text",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 11,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": [
+            "title"
+          ]
+        },
+        "status": 422
+      },
+      {
+        "name": "discover-8a6d0be2f5",
+        "origin": "generated",
+        "endpoint": "POST /books",
+        "kind": "invalid object",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 11,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": [
+            "title"
+          ]
+        },
+        "status": 422
+      },
+      {
+        "name": "discover-48cfe7a448",
+        "origin": "generated",
+        "endpoint": "POST /books",
+        "kind": "JSON transition",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 11,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": [
+            "title"
+          ]
+        },
+        "status": 201
+      }
+    ],
+    "rejected": [
+      {
+        "endpoint": "POST /books",
+        "kind": "empty",
+        "reason": "Already covered"
+      },
+      {
+        "endpoint": "DELETE /books/:id",
+        "kind": "write",
+        "reason": "Manual only"
+      }
+    ],
+    "captures": 2,
+    "reset": "Fresh SQLite file and process per request. Identical seed. Reads and errors preserve state."
+  },
+  "observations": {
+    "recipe": [
+      {
+        "name": "catalog",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "create",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "Beloved"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "Beloved"
+            }
+          ]
+        }
+      },
+      {
+        "name": "nested",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 500,
+          "contentType": "text/html; charset=utf-8",
+          "location": null,
+          "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;book&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /tmp/project/lib/routes.cjs:12:13<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at next (/app/node_modules/router/lib/route.js:163:13)<br> &nbsp; &nbsp;at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)<br> &nbsp; &nbsp;at handle (/app/node_modules/router/index.js:449:11)<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at /app/node_modules/router/index.js:309:15<br> &nbsp; &nbsp;at processParams (/app/node_modules/router/index.js:619:12)<br> &nbsp; &nbsp;at next (/app/node_modules/router/index.js:305:5)<br> &nbsp; &nbsp;at read (/app/node_modules/body-parser/lib/read.js:68:5)</pre>\n</body>\n</html>\n"
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "unparsed",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 500,
+          "contentType": "text/html; charset=utf-8",
+          "location": null,
+          "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;book&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /tmp/project/lib/routes.cjs:12:13<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at next (/app/node_modules/router/lib/route.js:163:13)<br> &nbsp; &nbsp;at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)<br> &nbsp; &nbsp;at handle (/app/node_modules/router/index.js:449:11)<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at /app/node_modules/router/index.js:309:15<br> &nbsp; &nbsp;at processParams (/app/node_modules/router/index.js:619:12)<br> &nbsp; &nbsp;at next (/app/node_modules/router/index.js:305:5)<br> &nbsp; &nbsp;at read (/app/node_modules/body-parser/lib/read.js:68:5)</pre>\n</body>\n</html>\n"
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "duplicate",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 409,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Duplicate"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "delete",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 204,
+          "contentType": null,
+          "location": null,
+          "body": ""
+        },
+        "final": {
+          "books": []
+        }
+      },
+      {
+        "name": "missing",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 404,
+          "contentType": "text/plain; charset=utf-8",
+          "location": null,
+          "body": "Not Found"
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-ea0274b79b",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-92a542e4ac",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-43767d2179",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 500,
+          "contentType": "text/html; charset=utf-8",
+          "location": null,
+          "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;book&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /tmp/project/lib/routes.cjs:12:13<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at next (/app/node_modules/router/lib/route.js:163:13)<br> &nbsp; &nbsp;at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)<br> &nbsp; &nbsp;at handle (/app/node_modules/router/index.js:449:11)<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at /app/node_modules/router/index.js:309:15<br> &nbsp; &nbsp;at processParams (/app/node_modules/router/index.js:619:12)<br> &nbsp; &nbsp;at next (/app/node_modules/router/index.js:305:5)<br> &nbsp; &nbsp;at read (/app/node_modules/body-parser/lib/read.js:68:5)</pre>\n</body>\n</html>\n"
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-8a6d0be2f5",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-48cfe7a448",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "sample"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "sample"
+            }
+          ]
+        }
+      }
+    ],
+    "ai-1": [
+      {
+        "name": "catalog",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "create",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "Beloved"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "Beloved"
+            }
+          ]
+        }
+      },
+      {
+        "name": "nested",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "Sula"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "Sula"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "unparsed",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "duplicate",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 409,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Duplicate"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "delete",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 204,
+          "contentType": null,
+          "location": null,
+          "body": ""
+        },
+        "final": {
+          "books": []
+        }
+      },
+      {
+        "name": "missing",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 404,
+          "contentType": "text/plain; charset=utf-8",
+          "location": null,
+          "body": "Not Found"
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-ea0274b79b",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-92a542e4ac",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "sample"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "sample"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-43767d2179",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-8a6d0be2f5",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-48cfe7a448",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "sample"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "sample"
+            }
+          ]
+        }
+      }
+    ],
+    "rules": [
+      {
+        "name": "catalog",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "create",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "Beloved"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "Beloved"
+            }
+          ]
+        }
+      },
+      {
+        "name": "nested",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "Sula"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "Sula"
+            }
+          ]
+        }
+      },
+      {
+        "name": "empty",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "unparsed",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "duplicate",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 409,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Duplicate"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "delete",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 204,
+          "contentType": null,
+          "location": null,
+          "body": ""
+        },
+        "final": {
+          "books": []
+        }
+      },
+      {
+        "name": "missing",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 404,
+          "contentType": "text/plain; charset=utf-8",
+          "location": null,
+          "body": "Not Found"
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-ea0274b79b",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-92a542e4ac",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "sample"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "sample"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-43767d2179",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-8a6d0be2f5",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 422,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "error": "Title required"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        }
+      },
+      {
+        "name": "discover-48cfe7a448",
+        "seed": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            }
+          ]
+        },
+        "http": {
+          "status": 201,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "id": 2,
+            "title": "sample"
+          }
+        },
+        "final": {
+          "books": [
+            {
+              "id": 1,
+              "title": "Dune"
+            },
+            {
+              "id": 2,
+              "title": "sample"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "patches": {
+    "ai-1": "diff --git a/lib/routes.cjs b/lib/routes.cjs\nindex 0420b62..2f62632 100644\n--- a/lib/routes.cjs\n+++ b/lib/routes.cjs\n@@ -6,18 +6,18 @@ module.exports = function library(file = ':memory:') {\n   db.exec(\"CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT UNIQUE); INSERT INTO books VALUES (1,'Dune')\")\n   const api = express()\n   api.use(express.json())\n-  api.use(express.urlencoded())\n+  api.use(express.urlencoded({ extended: true }))\n   api.get('/books', (req,res) => res.json(db.prepare('SELECT * FROM books ORDER BY id').all()))\n   api.post('/books', (req,res) => {\n-    const { book } = req.body\n+    const { book } = req.body ?? {}\n     if (typeof book?.title !== 'string' || !book.title.trim()) return res.status(422).json({error:'Title required'})\n     const title = book.title.trim()\n     const result = db.prepare('INSERT OR IGNORE INTO books(title) VALUES(?)').run(title)\n     if (!result.changes) return res.status(409).json({error:'Duplicate'})\n     const saved = {id: result.lastInsertRowid, title}\n-    return res.json(saved, 201)\n+    return res.status(201).json(saved)\n   })\n-  api.del('/books/:id', (req,res) => {\n+  api.delete('/books/:id', (req,res) => {\n     const result = db.prepare('DELETE FROM books WHERE id = ?').run(req.params.id)\n     return res.sendStatus(result.changes ? 204 : 404)\n   })\ndiff --git a/package.json b/package.json\nindex bb2a2c1..0e71fb0 100644\n--- a/package.json\n+++ b/package.json\n@@ -7,5 +7,7 @@\n     \"start\": \"node index.cjs\",\n     \"test\": \"node --test\"\n   },\n-  \"dependencies\": {\"express\":\"4.22.3\"}\n+  \"dependencies\": {\n+    \"express\": \"5.3.0\"\n+  }\n }\ndiff --git a/package-lock.json b/package-lock.json\nindex d1a819e..092412a 100644\n--- a/package-lock.json\n+++ b/package-lock.json\n@@ -8,50 +8,44 @@\n       \"name\": \"reading-list-example\",\n       \"version\": \"1.0.0\",\n       \"dependencies\": {\n-        \"express\": \"4.22.3\"\n+        \"express\": \"5.3.0\"\n       }\n     },\n     \"node_modules/accepts\": {\n-      \"version\": \"1.3.9\",\n-      \"resolved\": \"https://registry.npmjs.org/accepts/-/accepts-1.3.9.tgz\",\n-      \"integrity\": \"sha512-rE953YTErUDjIGLSJLf0OXT8AsdAFY8mI6ghNtJxWLNz5LqNYWCIJ8QfIZlDQI+QtmVUOGB59UrxMVdZ1Kni9Q==\",\n+      \"version\": \"2.0.0\",\n+      \"resolved\": \"https://registry.npmjs.org/accepts/-/accepts-2.0.0.tgz\",\n+      \"integrity\": \"sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"mime-types\": \"~2.1.34\",\n-        \"negotiator\": \"~0.6.5\"\n+        \"mime-types\": \"^3.0.0\",\n+        \"negotiator\": \"^1.0.0\"\n       },\n       \"engines\": {\n         \"node\": \">= 0.6\"\n       }\n     },\n-    \"node_modules/array-flatten\": {\n-      \"version\": \"1.1.1\",\n-      \"resolved\": \"https://registry.npmjs.org/array-flatten/-/array-flatten-1.1.1.tgz\",\n-      \"integrity\": \"sha512-PCVAQswWemu6UdxsDFFX/+gVeYqKAod3D3UVm91jHwynguOwAvYPhx8nNlM++NqRcK6CxxpUafjmhIdKiHibqg==\",\n-      \"license\": \"MIT\"\n-    },\n     \"node_modules/body-parser\": {\n-      \"version\": \"1.20.9\",\n-      \"resolved\": \"https://registry.npmjs.org/body-parser/-/body-parser-1.20.9.tgz\",\n-      \"integrity\": \"sha512-FISIQxV5u91Y9gvuFq3q/tA/qTqLJn3AhRcEvyozyhJTh5OBFFtv827AdHU7Rbyct4r+Ba1/99oFa1Y3yuFsdw==\",\n+      \"version\": \"2.4.0\",\n+      \"resolved\": \"https://registry.npmjs.org/body-parser/-/body-parser-2.4.0.tgz\",\n+      \"integrity\": \"sha512-Ifk1KcLrxaGt1occQagQNFNNOqRt1LFuehEnHHzB8Z6cRgIxRU1TBaiIsUiCdA+gy5PL7Y1IX31DNKkRmxtXjQ==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"bytes\": \"~3.1.2\",\n-        \"content-type\": \"~1.0.5\",\n-        \"debug\": \"2.6.9\",\n-        \"depd\": \"2.0.0\",\n-        \"destroy\": \"~1.2.0\",\n-        \"http-errors\": \"~2.0.1\",\n-        \"iconv-lite\": \"~0.4.24\",\n-        \"on-finished\": \"~2.4.1\",\n-        \"qs\": \"~6.16.0\",\n-        \"raw-body\": \"~2.5.3\",\n-        \"type-is\": \"~1.6.18\",\n-        \"unpipe\": \"~1.0.0\"\n+        \"bytes\": \"^3.1.2\",\n+        \"content-type\": \"^2.1.0\",\n+        \"debug\": \"^4.4.3\",\n+        \"http-errors\": \"^2.0.1\",\n+        \"iconv-lite\": \"^0.7.3\",\n+        \"on-finished\": \"^2.4.1\",\n+        \"qs\": \"^6.16.1\",\n+        \"raw-body\": \"^3.0.2\",\n+        \"type-is\": \"^2.1.0\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.8\",\n-        \"npm\": \"1.2.8000 || >= 1.4.16\"\n+        \"node\": \">=18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/bytes\": {\n@@ -93,24 +87,29 @@\n       }\n     },\n     \"node_modules/content-disposition\": {\n-      \"version\": \"0.5.4\",\n-      \"resolved\": \"https://registry.npmjs.org/content-disposition/-/content-disposition-0.5.4.tgz\",\n-      \"integrity\": \"sha512-FveZTNuGw04cxlAiWbzi6zTAL/lhehaWbTtgluJh4/E95DqMwTmha3KZN1aAWA8cFIhHzMZUvLevkw5Rqk+tSQ==\",\n+      \"version\": \"2.0.1\",\n+      \"resolved\": \"https://registry.npmjs.org/content-disposition/-/content-disposition-2.0.1.tgz\",\n+      \"integrity\": \"sha512-e+H0ZXHSWYrENhQzw1LPuP4oF5MzVKmDU6d3hxlvaPEYLLg62MxtQNPRx4SYSuYJSBUgnQIG4HIN2tEtNv7Dog==\",\n       \"license\": \"MIT\",\n-      \"dependencies\": {\n-        \"safe-buffer\": \"5.2.1\"\n-      },\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n+        \"node\": \">=18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/content-type\": {\n-      \"version\": \"1.0.5\",\n-      \"resolved\": \"https://registry.npmjs.org/content-type/-/content-type-1.0.5.tgz\",\n-      \"integrity\": \"sha512-nTjqfcBFEipKdXCv4YDQWCfmcLZKm81ldF0pAopTvyrFGVbcR6P/VAAd5G7N+0tTr8QqiU0tFadD6FK4NtJwOA==\",\n+      \"version\": \"2.1.0\",\n+      \"resolved\": \"https://registry.npmjs.org/content-type/-/content-type-2.1.0.tgz\",\n+      \"integrity\": \"sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag==\",\n       \"license\": \"MIT\",\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n+        \"node\": \">=18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/cookie\": {\n@@ -123,18 +122,29 @@\n       }\n     },\n     \"node_modules/cookie-signature\": {\n-      \"version\": \"1.0.7\",\n-      \"resolved\": \"https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.0.7.tgz\",\n-      \"integrity\": \"sha512-NXdYc3dLr47pBkpUCHtKSwIOQXLVn8dZEuywboCOJY/osA0wFSLlSawr3KN8qXJEyX66FcONTH8EIlVuK0yyFA==\",\n-      \"license\": \"MIT\"\n+      \"version\": \"1.2.2\",\n+      \"resolved\": \"https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.2.2.tgz\",\n+      \"integrity\": \"sha512-D76uU73ulSXrD1UXF4KE2TMxVVwhsnCgfAyTg9k8P6KGZjlXKrOLe4dJQKI3Bxi5wjesZoFXJWElNWBjPZMbhg==\",\n+      \"license\": \"MIT\",\n+      \"engines\": {\n+        \"node\": \">=6.6.0\"\n+      }\n     },\n     \"node_modules/debug\": {\n-      \"version\": \"2.6.9\",\n-      \"resolved\": \"https://registry.npmjs.org/debug/-/debug-2.6.9.tgz\",\n-      \"integrity\": \"sha512-bC7ElrdJaJnPbAP+1EotYvqZsb3ecl5wi6Bfi6BJTUcNowp6cvspg0jXznRTKDjm/E7AdgFBVeAPVMNcKGsHMA==\",\n+      \"version\": \"4.4.3\",\n+      \"resolved\": \"https://registry.npmjs.org/debug/-/debug-4.4.3.tgz\",\n+      \"integrity\": \"sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"ms\": \"2.0.0\"\n+        \"ms\": \"^2.1.3\"\n+      },\n+      \"engines\": {\n+        \"node\": \">=6.0\"\n+      },\n+      \"peerDependenciesMeta\": {\n+        \"supports-color\": {\n+          \"optional\": true\n+        }\n       }\n     },\n     \"node_modules/depd\": {\n@@ -146,16 +156,6 @@\n         \"node\": \">= 0.8\"\n       }\n     },\n-    \"node_modules/destroy\": {\n-      \"version\": \"1.2.0\",\n-      \"resolved\": \"https://registry.npmjs.org/destroy/-/destroy-1.2.0.tgz\",\n-      \"integrity\": \"sha512-2sJGJTaXIIaR1w4iJSNoN0hnMY7Gpc/n8D4qSCJw8QqFWXf7cuAgnEHxBpweaVcPevC2l3KpjYCx3NypQQgaJg==\",\n-      \"license\": \"MIT\",\n-      \"engines\": {\n-        \"node\": \">= 0.8\",\n-        \"npm\": \"1.2.8000 || >= 1.4.16\"\n-      }\n-    },\n     \"node_modules/dunder-proto\": {\n       \"version\": \"1.0.1\",\n       \"resolved\": \"https://registry.npmjs.org/dunder-proto/-/dunder-proto-1.0.1.tgz\",\n@@ -235,45 +235,42 @@\n       }\n     },\n     \"node_modules/express\": {\n-      \"version\": \"4.22.3\",\n-      \"resolved\": \"https://registry.npmjs.org/express/-/express-4.22.3.tgz\",\n-      \"integrity\": \"sha512-Bdcs4+3qlpVlx2NRn6fgX2Ue2/gGRaPeawebgclM0ERSCqDpA+owF1fdPwjJUTAJWMTuAaxjDf+hzb0/4eKvvw==\",\n+      \"version\": \"5.3.0\",\n+      \"resolved\": \"https://registry.npmjs.org/express/-/express-5.3.0.tgz\",\n+      \"integrity\": \"sha512-qCqy1xSoaugxOD4IVHb1ZWdkvCF2W3aE2okKouWj8VwJ+ztskSiXoBnCSJqfKT+cVPJhuJqe9YLbY425+Zh00g==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"accepts\": \"~1.3.8\",\n-        \"array-flatten\": \"1.1.1\",\n-        \"body-parser\": \"~1.20.5\",\n-        \"content-disposition\": \"~0.5.4\",\n-        \"content-type\": \"~1.0.4\",\n-        \"cookie\": \"~0.7.1\",\n-        \"cookie-signature\": \"~1.0.6\",\n-        \"debug\": \"2.6.9\",\n-        \"depd\": \"2.0.0\",\n-        \"encodeurl\": \"~2.0.0\",\n-        \"escape-html\": \"~1.0.3\",\n-        \"etag\": \"~1.8.1\",\n-        \"finalhandler\": \"~1.3.1\",\n-        \"fresh\": \"~0.5.2\",\n-        \"http-errors\": \"~2.0.0\",\n-        \"merge-descriptors\": \"1.0.3\",\n-        \"methods\": \"~1.1.2\",\n-        \"on-finished\": \"~2.4.1\",\n-        \"parseurl\": \"~1.3.3\",\n-        \"path-to-regexp\": \"~0.1.13\",\n-        \"proxy-addr\": \"~2.0.7\",\n-        \"qs\": \"~6.16.0\",\n-        \"range-parser\": \"~1.2.1\",\n-        \"safe-buffer\": \"5.2.1\",\n-        \"send\": \"~0.19.0\",\n-        \"serve-static\": \"~1.16.2\",\n-        \"setprototypeof\": \"1.2.0\",\n-        \"statuses\": \"~2.0.1\",\n-        \"type-is\": \"~1.6.18\",\n-        \"utils-merge\": \"1.0.1\",\n-        \"vary\": \"~1.1.2\"\n-      },\n-      \"engines\": {\n-        \"node\": \">= 0.10.0\"\n+        \"accepts\": \"^2.0.0\",\n+        \"body-parser\": \"^2.3.0\",\n+        \"content-disposition\": \"^2.0.1\",\n+        \"content-type\": \"^2.0.0\",\n+        \"cookie\": \"^0.7.1\",\n+        \"cookie-signature\": \"^1.2.1\",\n+        \"debug\": \"^4.4.0\",\n+        \"depd\": \"^2.0.0\",\n+        \"encodeurl\": \"^2.0.0\",\n+        \"escape-html\": \"^1.0.3\",\n+        \"etag\": \"^1.8.1\",\n+        \"finalhandler\": \"^2.1.0\",\n+        \"fresh\": \"^2.0.0\",\n+        \"http-errors\": \"^2.0.0\",\n+        \"merge-descriptors\": \"^2.0.0\",\n+        \"mime-types\": \"^3.0.0\",\n+        \"on-finished\": \"^2.4.1\",\n+        \"once\": \"^1.4.0\",\n+        \"parseurl\": \"^1.3.3\",\n+        \"proxy-addr\": \"^2.0.8\",\n+        \"qs\": \"^6.16.0\",\n+        \"range-parser\": \"^1.2.1\",\n+        \"router\": \"^2.2.0\",\n+        \"send\": \"^1.1.0\",\n+        \"serve-static\": \"^2.2.0\",\n+        \"statuses\": \"^2.0.1\",\n+        \"type-is\": \"^2.1.0\",\n+        \"vary\": \"^1.1.2\"\n+      },\n+      \"engines\": {\n+        \"node\": \">= 18\"\n       },\n       \"funding\": {\n         \"type\": \"opencollective\",\n@@ -281,21 +278,24 @@\n       }\n     },\n     \"node_modules/finalhandler\": {\n-      \"version\": \"1.3.2\",\n-      \"resolved\": \"https://registry.npmjs.org/finalhandler/-/finalhandler-1.3.2.tgz\",\n-      \"integrity\": \"sha512-aA4RyPcd3badbdABGDuTXCMTtOneUCAYH/gxoYRTZlIJdF0YPWuGqiAsIrhNnnqdXGswYk6dGujem4w80UJFhg==\",\n+      \"version\": \"2.1.1\",\n+      \"resolved\": \"https://registry.npmjs.org/finalhandler/-/finalhandler-2.1.1.tgz\",\n+      \"integrity\": \"sha512-S8KoZgRZN+a5rNwqTxlZZePjT/4cnm0ROV70LedRHZ0p8u9fRID0hJUZQpkKLzro8LfmC8sx23bY6tVNxv8pQA==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"debug\": \"2.6.9\",\n-        \"encodeurl\": \"~2.0.0\",\n-        \"escape-html\": \"~1.0.3\",\n-        \"on-finished\": \"~2.4.1\",\n-        \"parseurl\": \"~1.3.3\",\n-        \"statuses\": \"~2.0.2\",\n-        \"unpipe\": \"~1.0.0\"\n+        \"debug\": \"^4.4.0\",\n+        \"encodeurl\": \"^2.0.0\",\n+        \"escape-html\": \"^1.0.3\",\n+        \"on-finished\": \"^2.4.1\",\n+        \"parseurl\": \"^1.3.3\",\n+        \"statuses\": \"^2.0.1\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.8\"\n+        \"node\": \">= 18.0.0\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/forwarded\": {\n@@ -308,12 +308,12 @@\n       }\n     },\n     \"node_modules/fresh\": {\n-      \"version\": \"0.5.2\",\n-      \"resolved\": \"https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz\",\n-      \"integrity\": \"sha512-zJ2mQYM18rEFOudeV4GShTGIQ7RbzA7ozbU9I/XBpm7kqgMywgmylMwXHxZJmkVoYkna9d2pVXVXPdYTP9ej8Q==\",\n+      \"version\": \"2.0.0\",\n+      \"resolved\": \"https://registry.npmjs.org/fresh/-/fresh-2.0.0.tgz\",\n+      \"integrity\": \"sha512-Rx/WycZ60HOaqLKAi6cHRKKI7zxWbJ31MhntmtwMoaTeF7XFH9hhBp8vITaMidfljRQ6eYWCKkaTK+ykVJHP2A==\",\n       \"license\": \"MIT\",\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n+        \"node\": \">= 0.8\"\n       }\n     },\n     \"node_modules/function-bind\": {\n@@ -419,15 +419,19 @@\n       }\n     },\n     \"node_modules/iconv-lite\": {\n-      \"version\": \"0.4.24\",\n-      \"resolved\": \"https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.4.24.tgz\",\n-      \"integrity\": \"sha512-v3MXnZAcvnywkTUEZomIActle7RXXeedOR31wwl7VlyoXO4Qi9arvSenNQWne1TcRwhCL1HwLI21bEqdpj8/rA==\",\n+      \"version\": \"0.7.3\",\n+      \"resolved\": \"https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.7.3.tgz\",\n+      \"integrity\": \"sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"safer-buffer\": \">= 2.1.2 < 3\"\n+        \"safer-buffer\": \">= 2.1.2 < 3.0.0\"\n       },\n       \"engines\": {\n         \"node\": \">=0.10.0\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/inherits\": {\n@@ -445,6 +449,12 @@\n         \"node\": \">= 0.10\"\n       }\n     },\n+    \"node_modules/is-promise\": {\n+      \"version\": \"4.0.0\",\n+      \"resolved\": \"https://registry.npmjs.org/is-promise/-/is-promise-4.0.0.tgz\",\n+      \"integrity\": \"sha512-hvpoI6korhJMnej285dSg6nu1+e6uxs7zG3BYAm5byqDsgJNWwxzM6z6iZiAgQR4TJ30JmBTOwqZUw3WlyH3AQ==\",\n+      \"license\": \"MIT\"\n+    },\n     \"node_modules/math-intrinsics\": {\n       \"version\": \"1.1.0\",\n       \"resolved\": \"https://registry.npmjs.org/math-intrinsics/-/math-intrinsics-1.1.0.tgz\",\n@@ -455,78 +465,75 @@\n       }\n     },\n     \"node_modules/media-typer\": {\n-      \"version\": \"0.3.0\",\n-      \"resolved\": \"https://registry.npmjs.org/media-typer/-/media-typer-0.3.0.tgz\",\n-      \"integrity\": \"sha512-dq+qelQ9akHpcOl/gUVRTxVIOkAJ1wR3QAvb4RsVjS8oVoFjDGTc679wJYmUmknUF5HwMLOgb5O+a3KxfWapPQ==\",\n+      \"version\": \"1.1.1\",\n+      \"resolved\": \"https://registry.npmjs.org/media-typer/-/media-typer-1.1.1.tgz\",\n+      \"integrity\": \"sha512-yz3xRaG20c6/BOzvYoDaGtPmGscs7YivItZEEqe6GbwNfHuxu9YNmvnEkMzKldAGY4/80pRcQRZSEnhquk9XuQ==\",\n       \"license\": \"MIT\",\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n-      }\n-    },\n-    \"node_modules/merge-descriptors\": {\n-      \"version\": \"1.0.3\",\n-      \"resolved\": \"https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-1.0.3.tgz\",\n-      \"integrity\": \"sha512-gaNvAS7TZ897/rVaZ0nMtAyxNyi/pdbjbAwUpFQpN70GqnVfOiXpeUUMKRBmzXaSQ8DdTX4/0ms62r2K+hE6mQ==\",\n-      \"license\": \"MIT\",\n+        \"node\": \">= 0.8\"\n+      },\n       \"funding\": {\n-        \"url\": \"https://github.com/sponsors/sindresorhus\"\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n-    \"node_modules/methods\": {\n-      \"version\": \"1.1.2\",\n-      \"resolved\": \"https://registry.npmjs.org/methods/-/methods-1.1.2.tgz\",\n-      \"integrity\": \"sha512-iclAHeNqNm68zFtnZ0e+1L2yUIdvzNoauKU4WBA3VvH/vPFieF7qfRlwUZU+DA9P9bPXIS90ulxoUoCH23sV2w==\",\n+    \"node_modules/merge-descriptors\": {\n+      \"version\": \"2.0.0\",\n+      \"resolved\": \"https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-2.0.0.tgz\",\n+      \"integrity\": \"sha512-Snk314V5ayFLhp3fkUREub6WtjBfPdCPY1Ln8/8munuLuiYhsABgBVWsozAG+MWMbVEvcdcpbi9R7ww22l9Q3g==\",\n       \"license\": \"MIT\",\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n-      }\n-    },\n-    \"node_modules/mime\": {\n-      \"version\": \"1.6.0\",\n-      \"resolved\": \"https://registry.npmjs.org/mime/-/mime-1.6.0.tgz\",\n-      \"integrity\": \"sha512-x0Vn8spI+wuJ1O6S7gnbaQg8Pxh4NNHb7KSINmEWKiPE4RKOplvijn+NkmYmmRgP68mc70j2EbeTFRsrswaQeg==\",\n-      \"license\": \"MIT\",\n-      \"bin\": {\n-        \"mime\": \"cli.js\"\n+        \"node\": \">=18\"\n       },\n-      \"engines\": {\n-        \"node\": \">=4\"\n+      \"funding\": {\n+        \"url\": \"https://github.com/sponsors/sindresorhus\"\n       }\n     },\n     \"node_modules/mime-db\": {\n-      \"version\": \"1.52.0\",\n-      \"resolved\": \"https://registry.npmjs.org/mime-db/-/mime-db-1.52.0.tgz\",\n-      \"integrity\": \"sha512-sPU4uV7dYlvtWJxwwxHD0PuihVNiE7TyAbQ5SWxDCB9mUYvOgroQOwYQQOKPJ8CIbE+1ETVlOoK1UC2nU3gYvg==\",\n+      \"version\": \"1.54.0\",\n+      \"resolved\": \"https://registry.npmjs.org/mime-db/-/mime-db-1.54.0.tgz\",\n+      \"integrity\": \"sha512-aU5EJuIN2WDemCcAp2vFBfp/m4EAhWJnUNSSw0ixs7/kXbd6Pg64EmwJkNdFhB8aWt1sH2CTXrLxo/iAGV3oPQ==\",\n       \"license\": \"MIT\",\n       \"engines\": {\n         \"node\": \">= 0.6\"\n       }\n     },\n     \"node_modules/mime-types\": {\n-      \"version\": \"2.1.35\",\n-      \"resolved\": \"https://registry.npmjs.org/mime-types/-/mime-types-2.1.35.tgz\",\n-      \"integrity\": \"sha512-ZDY+bPm5zTTF+YpCrAU9nK0UgICYPT0QtT1NZWFv4s++TNkcgVaT0g6+4R2uI4MjQjzysHB1zxuWL50hzaeXiw==\",\n+      \"version\": \"3.0.2\",\n+      \"resolved\": \"https://registry.npmjs.org/mime-types/-/mime-types-3.0.2.tgz\",\n+      \"integrity\": \"sha512-Lbgzdk0h4juoQ9fCKXW4by0UJqj+nOOrI9MJ1sSj4nI8aI2eo1qmvQEie4VD1glsS250n15LsWsYtCugiStS5A==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"mime-db\": \"1.52.0\"\n+        \"mime-db\": \"^1.54.0\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n+        \"node\": \">=18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/ms\": {\n-      \"version\": \"2.0.0\",\n-      \"resolved\": \"https://registry.npmjs.org/ms/-/ms-2.0.0.tgz\",\n-      \"integrity\": \"sha512-Tpp60P6IUJDTuOq/5Z8cdskzJujfwqfOTkrwIwj7IRISpnkJnT6SyJ4PCPnGMoFjC9ddhal5KVIYtAt97ix05A==\",\n+      \"version\": \"2.1.3\",\n+      \"resolved\": \"https://registry.npmjs.org/ms/-/ms-2.1.3.tgz\",\n+      \"integrity\": \"sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==\",\n       \"license\": \"MIT\"\n     },\n     \"node_modules/negotiator\": {\n-      \"version\": \"0.6.5\",\n-      \"resolved\": \"https://registry.npmjs.org/negotiator/-/negotiator-0.6.5.tgz\",\n-      \"integrity\": \"sha512-vW9jHoEh5h9LhFq1ty5UHkTKj41A4KXFxNhGt9NjLgftg+90zM0JztED16gRa9p+b/8R36ACwBTomlsQVgXnFQ==\",\n+      \"version\": \"1.1.0\",\n+      \"resolved\": \"https://registry.npmjs.org/negotiator/-/negotiator-1.1.0.tgz\",\n+      \"integrity\": \"sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg==\",\n       \"license\": \"MIT\",\n+      \"dependencies\": {\n+        \"content-type\": \"^2.1.0\"\n+      },\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n+        \"node\": \">=18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/object-inspect\": {\n@@ -557,6 +564,15 @@\n         \"url\": \"https://opencollective.com/express\"\n       }\n     },\n+    \"node_modules/once\": {\n+      \"version\": \"1.4.0\",\n+      \"resolved\": \"https://registry.npmjs.org/once/-/once-1.4.0.tgz\",\n+      \"integrity\": \"sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==\",\n+      \"license\": \"ISC\",\n+      \"dependencies\": {\n+        \"wrappy\": \"1\"\n+      }\n+    },\n     \"node_modules/parseurl\": {\n       \"version\": \"1.3.3\",\n       \"resolved\": \"https://registry.npmjs.org/parseurl/-/parseurl-1.3.3.tgz\",\n@@ -567,10 +583,14 @@\n       }\n     },\n     \"node_modules/path-to-regexp\": {\n-      \"version\": \"0.1.13\",\n-      \"resolved\": \"https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-0.1.13.tgz\",\n-      \"integrity\": \"sha512-A/AGNMFN3c8bOlvV9RreMdrv7jsmF9XIfDeCd87+I8RNg6s78BhJxMu69NEMHBSJFxKidViTEdruRwEk/WIKqA==\",\n-      \"license\": \"MIT\"\n+      \"version\": \"8.4.2\",\n+      \"resolved\": \"https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-8.4.2.tgz\",\n+      \"integrity\": \"sha512-qRcuIdP69NPm4qbACK+aDogI5CBDMi1jKe0ry5rSQJz8JVLsC7jV8XpiJjGRLLol3N+R5ihGYcrPLTno6pAdBA==\",\n+      \"license\": \"MIT\",\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n+      }\n     },\n     \"node_modules/proxy-addr\": {\n       \"version\": \"2.0.8\",\n@@ -590,9 +610,9 @@\n       }\n     },\n     \"node_modules/qs\": {\n-      \"version\": \"6.16.3\",\n-      \"resolved\": \"https://registry.npmjs.org/qs/-/qs-6.16.3.tgz\",\n-      \"integrity\": \"sha512-sW09qAaIaVrB8p5tTWxx32sY5b0gZnF2tMBX/vwlv4iv5lvri8GnpYWKRKunDgrOF0YgjFZOPvUh8/QMmYhoww==\",\n+      \"version\": \"6.17.2\",\n+      \"resolved\": \"https://registry.npmjs.org/qs/-/qs-6.17.2.tgz\",\n+      \"integrity\": \"sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==\",\n       \"license\": \"BSD-3-Clause\",\n       \"dependencies\": {\n         \"es-define-property\": \"^1.0.1\",\n@@ -606,48 +626,52 @@\n       }\n     },\n     \"node_modules/range-parser\": {\n-      \"version\": \"1.2.1\",\n-      \"resolved\": \"https://registry.npmjs.org/range-parser/-/range-parser-1.2.1.tgz\",\n-      \"integrity\": \"sha512-Hrgsx+orqoygnmhFbKaHE6c296J+HTAQXoxEF6gNupROmmGJRoyzfG3ccAveqCBrwr/2yxQ5BVd/GTl5agOwSg==\",\n+      \"version\": \"1.3.0\",\n+      \"resolved\": \"https://registry.npmjs.org/range-parser/-/range-parser-1.3.0.tgz\",\n+      \"integrity\": \"sha512-hek2mFQpPuI4E1BBKrSto+BU3e3x4xuarsbiwr3+lf7p44juvFMV0XFWQAP3xUyqXA4RrXLIoaSUGbSt056ZMw==\",\n       \"license\": \"MIT\",\n       \"engines\": {\n         \"node\": \">= 0.6\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/raw-body\": {\n-      \"version\": \"2.5.3\",\n-      \"resolved\": \"https://registry.npmjs.org/raw-body/-/raw-body-2.5.3.tgz\",\n-      \"integrity\": \"sha512-s4VSOf6yN0rvbRZGxs8Om5CWj6seneMwK3oDb4lWDH0UPhWcxwOWw5+qk24bxq87szX1ydrwylIOp2uG1ojUpA==\",\n+      \"version\": \"3.0.2\",\n+      \"resolved\": \"https://registry.npmjs.org/raw-body/-/raw-body-3.0.2.tgz\",\n+      \"integrity\": \"sha512-K5zQjDllxWkf7Z5xJdV0/B0WTNqx6vxG70zJE4N0kBs4LovmEYWJzQGxC9bS9RAKu3bgM40lrd5zoLJ12MQ5BA==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n         \"bytes\": \"~3.1.2\",\n         \"http-errors\": \"~2.0.1\",\n-        \"iconv-lite\": \"~0.4.24\",\n+        \"iconv-lite\": \"~0.7.0\",\n         \"unpipe\": \"~1.0.0\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.8\"\n+        \"node\": \">= 0.10\"\n       }\n     },\n-    \"node_modules/safe-buffer\": {\n-      \"version\": \"5.2.1\",\n-      \"resolved\": \"https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz\",\n-      \"integrity\": \"sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ==\",\n-      \"funding\": [\n-        {\n-          \"type\": \"github\",\n-          \"url\": \"https://github.com/sponsors/feross\"\n-        },\n-        {\n-          \"type\": \"patreon\",\n-          \"url\": \"https://www.patreon.com/feross\"\n-        },\n-        {\n-          \"type\": \"consulting\",\n-          \"url\": \"https://feross.org/support\"\n-        }\n-      ],\n-      \"license\": \"MIT\"\n+    \"node_modules/router\": {\n+      \"version\": \"2.3.0\",\n+      \"resolved\": \"https://registry.npmjs.org/router/-/router-2.3.0.tgz\",\n+      \"integrity\": \"sha512-bpowRfGjEPe8t9R6fJIzhwmyCGAXwKvxBUsgJm+bJukwdcWmUXbMo7p22w7aYmQBPQTUMNqMV39YX0kMou3z8w==\",\n+      \"license\": \"MIT\",\n+      \"dependencies\": {\n+        \"debug\": \"^4.4.0\",\n+        \"depd\": \"^2.0.0\",\n+        \"is-promise\": \"^4.0.0\",\n+        \"parseurl\": \"^1.3.3\",\n+        \"path-to-regexp\": \"^8.0.0\"\n+      },\n+      \"engines\": {\n+        \"node\": \">= 18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n+      }\n     },\n     \"node_modules/safer-buffer\": {\n       \"version\": \"2.1.2\",\n@@ -656,48 +680,48 @@\n       \"license\": \"MIT\"\n     },\n     \"node_modules/send\": {\n-      \"version\": \"0.19.2\",\n-      \"resolved\": \"https://registry.npmjs.org/send/-/send-0.19.2.tgz\",\n-      \"integrity\": \"sha512-VMbMxbDeehAxpOtWJXlcUS5E8iXh6QmN+BkRX1GARS3wRaXEEgzCcB10gTQazO42tpNIya8xIyNx8fll1OFPrg==\",\n+      \"version\": \"1.2.1\",\n+      \"resolved\": \"https://registry.npmjs.org/send/-/send-1.2.1.tgz\",\n+      \"integrity\": \"sha512-1gnZf7DFcoIcajTjTwjwuDjzuz4PPcY2StKPlsGAQ1+YH20IRVrBaXSWmdjowTJ6u8Rc01PoYOGHXfP1mYcZNQ==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"debug\": \"2.6.9\",\n-        \"depd\": \"2.0.0\",\n-        \"destroy\": \"1.2.0\",\n-        \"encodeurl\": \"~2.0.0\",\n-        \"escape-html\": \"~1.0.3\",\n-        \"etag\": \"~1.8.1\",\n-        \"fresh\": \"~0.5.2\",\n-        \"http-errors\": \"~2.0.1\",\n-        \"mime\": \"1.6.0\",\n-        \"ms\": \"2.1.3\",\n-        \"on-finished\": \"~2.4.1\",\n-        \"range-parser\": \"~1.2.1\",\n-        \"statuses\": \"~2.0.2\"\n+        \"debug\": \"^4.4.3\",\n+        \"encodeurl\": \"^2.0.0\",\n+        \"escape-html\": \"^1.0.3\",\n+        \"etag\": \"^1.8.1\",\n+        \"fresh\": \"^2.0.0\",\n+        \"http-errors\": \"^2.0.1\",\n+        \"mime-types\": \"^3.0.2\",\n+        \"ms\": \"^2.1.3\",\n+        \"on-finished\": \"^2.4.1\",\n+        \"range-parser\": \"^1.2.1\",\n+        \"statuses\": \"^2.0.2\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.8.0\"\n+        \"node\": \">= 18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n-    \"node_modules/send/node_modules/ms\": {\n-      \"version\": \"2.1.3\",\n-      \"resolved\": \"https://registry.npmjs.org/ms/-/ms-2.1.3.tgz\",\n-      \"integrity\": \"sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==\",\n-      \"license\": \"MIT\"\n-    },\n     \"node_modules/serve-static\": {\n-      \"version\": \"1.16.3\",\n-      \"resolved\": \"https://registry.npmjs.org/serve-static/-/serve-static-1.16.3.tgz\",\n-      \"integrity\": \"sha512-x0RTqQel6g5SY7Lg6ZreMmsOzncHFU7nhnRWkKgWuMTu5NN0DR5oruckMqRvacAN9d5w6ARnRBXl9xhDCgfMeA==\",\n+      \"version\": \"2.2.1\",\n+      \"resolved\": \"https://registry.npmjs.org/serve-static/-/serve-static-2.2.1.tgz\",\n+      \"integrity\": \"sha512-xRXBn0pPqQTVQiC8wyQrKs2MOlX24zQ0POGaj0kultvoOCstBQM5yvOhAVSUwOMjQtTvsPWoNCHfPGwaaQJhTw==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"encodeurl\": \"~2.0.0\",\n-        \"escape-html\": \"~1.0.3\",\n-        \"parseurl\": \"~1.3.3\",\n-        \"send\": \"~0.19.1\"\n+        \"encodeurl\": \"^2.0.0\",\n+        \"escape-html\": \"^1.0.3\",\n+        \"parseurl\": \"^1.3.3\",\n+        \"send\": \"^1.2.0\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.8.0\"\n+        \"node\": \">= 18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/setprototypeof\": {\n@@ -797,16 +821,21 @@\n       }\n     },\n     \"node_modules/type-is\": {\n-      \"version\": \"1.6.18\",\n-      \"resolved\": \"https://registry.npmjs.org/type-is/-/type-is-1.6.18.tgz\",\n-      \"integrity\": \"sha512-TkRKr9sUTxEH8MdfuCSP7VizJyzRNMjj2J2do2Jr3Kym598JVdEksuzPQCnlFPW4ky9Q+iA+ma9BGm06XQBy8g==\",\n+      \"version\": \"2.1.0\",\n+      \"resolved\": \"https://registry.npmjs.org/type-is/-/type-is-2.1.0.tgz\",\n+      \"integrity\": \"sha512-faYHw0anBbc/kWF3zFTEnxSFOAGUX9GFbOBthvDdLsIlEoWOFOtS0zgCiQYwIskL9iGXZL3kAXD8OoZ4GmMATA==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"media-typer\": \"0.3.0\",\n-        \"mime-types\": \"~2.1.24\"\n+        \"content-type\": \"^2.0.0\",\n+        \"media-typer\": \"^1.1.0\",\n+        \"mime-types\": \"^3.0.0\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n+        \"node\": \">= 18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/unpipe\": {\n@@ -818,15 +847,6 @@\n         \"node\": \">= 0.8\"\n       }\n     },\n-    \"node_modules/utils-merge\": {\n-      \"version\": \"1.0.1\",\n-      \"resolved\": \"https://registry.npmjs.org/utils-merge/-/utils-merge-1.0.1.tgz\",\n-      \"integrity\": \"sha512-pMZTvIkT1d+TFGvDOqodOclx0QWkkgi6Tdoa8gC8ffGAAqz9pzPTZWAybbsHHoED/ztMtkv/VoYTYyShUn81hA==\",\n-      \"license\": \"MIT\",\n-      \"engines\": {\n-        \"node\": \">= 0.4.0\"\n-      }\n-    },\n     \"node_modules/vary\": {\n       \"version\": \"1.1.2\",\n       \"resolved\": \"https://registry.npmjs.org/vary/-/vary-1.1.2.tgz\",\n@@ -835,6 +855,12 @@\n       \"engines\": {\n         \"node\": \">= 0.8\"\n       }\n+    },\n+    \"node_modules/wrappy\": {\n+      \"version\": \"1.0.2\",\n+      \"resolved\": \"https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz\",\n+      \"integrity\": \"sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==\",\n+      \"license\": \"ISC\"\n     }\n   }\n }\n",
+    "rules": "diff --git a/lib/routes.cjs b/lib/routes.cjs\nindex 0420b62..2f62632 100644\n--- a/lib/routes.cjs\n+++ b/lib/routes.cjs\n@@ -6,18 +6,18 @@ module.exports = function library(file = ':memory:') {\n   db.exec(\"CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT UNIQUE); INSERT INTO books VALUES (1,'Dune')\")\n   const api = express()\n   api.use(express.json())\n-  api.use(express.urlencoded())\n+  api.use(express.urlencoded({ extended: true }))\n   api.get('/books', (req,res) => res.json(db.prepare('SELECT * FROM books ORDER BY id').all()))\n   api.post('/books', (req,res) => {\n-    const { book } = req.body\n+    const { book } = req.body ?? {}\n     if (typeof book?.title !== 'string' || !book.title.trim()) return res.status(422).json({error:'Title required'})\n     const title = book.title.trim()\n     const result = db.prepare('INSERT OR IGNORE INTO books(title) VALUES(?)').run(title)\n     if (!result.changes) return res.status(409).json({error:'Duplicate'})\n     const saved = {id: result.lastInsertRowid, title}\n-    return res.json(saved, 201)\n+    return res.status(201).json(saved)\n   })\n-  api.del('/books/:id', (req,res) => {\n+  api.delete('/books/:id', (req,res) => {\n     const result = db.prepare('DELETE FROM books WHERE id = ?').run(req.params.id)\n     return res.sendStatus(result.changes ? 204 : 404)\n   })\ndiff --git a/package.json b/package.json\nindex bb2a2c1..0e71fb0 100644\n--- a/package.json\n+++ b/package.json\n@@ -7,5 +7,7 @@\n     \"start\": \"node index.cjs\",\n     \"test\": \"node --test\"\n   },\n-  \"dependencies\": {\"express\":\"4.22.3\"}\n+  \"dependencies\": {\n+    \"express\": \"5.3.0\"\n+  }\n }\ndiff --git a/package-lock.json b/package-lock.json\nindex d1a819e..092412a 100644\n--- a/package-lock.json\n+++ b/package-lock.json\n@@ -8,50 +8,44 @@\n       \"name\": \"reading-list-example\",\n       \"version\": \"1.0.0\",\n       \"dependencies\": {\n-        \"express\": \"4.22.3\"\n+        \"express\": \"5.3.0\"\n       }\n     },\n     \"node_modules/accepts\": {\n-      \"version\": \"1.3.9\",\n-      \"resolved\": \"https://registry.npmjs.org/accepts/-/accepts-1.3.9.tgz\",\n-      \"integrity\": \"sha512-rE953YTErUDjIGLSJLf0OXT8AsdAFY8mI6ghNtJxWLNz5LqNYWCIJ8QfIZlDQI+QtmVUOGB59UrxMVdZ1Kni9Q==\",\n+      \"version\": \"2.0.0\",\n+      \"resolved\": \"https://registry.npmjs.org/accepts/-/accepts-2.0.0.tgz\",\n+      \"integrity\": \"sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"mime-types\": \"~2.1.34\",\n-        \"negotiator\": \"~0.6.5\"\n+        \"mime-types\": \"^3.0.0\",\n+        \"negotiator\": \"^1.0.0\"\n       },\n       \"engines\": {\n         \"node\": \">= 0.6\"\n       }\n     },\n-    \"node_modules/array-flatten\": {\n-      \"version\": \"1.1.1\",\n-      \"resolved\": \"https://registry.npmjs.org/array-flatten/-/array-flatten-1.1.1.tgz\",\n-      \"integrity\": \"sha512-PCVAQswWemu6UdxsDFFX/+gVeYqKAod3D3UVm91jHwynguOwAvYPhx8nNlM++NqRcK6CxxpUafjmhIdKiHibqg==\",\n-      \"license\": \"MIT\"\n-    },\n     \"node_modules/body-parser\": {\n-      \"version\": \"1.20.9\",\n-      \"resolved\": \"https://registry.npmjs.org/body-parser/-/body-parser-1.20.9.tgz\",\n-      \"integrity\": \"sha512-FISIQxV5u91Y9gvuFq3q/tA/qTqLJn3AhRcEvyozyhJTh5OBFFtv827AdHU7Rbyct4r+Ba1/99oFa1Y3yuFsdw==\",\n+      \"version\": \"2.4.0\",\n+      \"resolved\": \"https://registry.npmjs.org/body-parser/-/body-parser-2.4.0.tgz\",\n+      \"integrity\": \"sha512-Ifk1KcLrxaGt1occQagQNFNNOqRt1LFuehEnHHzB8Z6cRgIxRU1TBaiIsUiCdA+gy5PL7Y1IX31DNKkRmxtXjQ==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"bytes\": \"~3.1.2\",\n-        \"content-type\": \"~1.0.5\",\n-        \"debug\": \"2.6.9\",\n-        \"depd\": \"2.0.0\",\n-        \"destroy\": \"~1.2.0\",\n-        \"http-errors\": \"~2.0.1\",\n-        \"iconv-lite\": \"~0.4.24\",\n-        \"on-finished\": \"~2.4.1\",\n-        \"qs\": \"~6.16.0\",\n-        \"raw-body\": \"~2.5.3\",\n-        \"type-is\": \"~1.6.18\",\n-        \"unpipe\": \"~1.0.0\"\n+        \"bytes\": \"^3.1.2\",\n+        \"content-type\": \"^2.1.0\",\n+        \"debug\": \"^4.4.3\",\n+        \"http-errors\": \"^2.0.1\",\n+        \"iconv-lite\": \"^0.7.3\",\n+        \"on-finished\": \"^2.4.1\",\n+        \"qs\": \"^6.16.1\",\n+        \"raw-body\": \"^3.0.2\",\n+        \"type-is\": \"^2.1.0\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.8\",\n-        \"npm\": \"1.2.8000 || >= 1.4.16\"\n+        \"node\": \">=18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/bytes\": {\n@@ -93,24 +87,29 @@\n       }\n     },\n     \"node_modules/content-disposition\": {\n-      \"version\": \"0.5.4\",\n-      \"resolved\": \"https://registry.npmjs.org/content-disposition/-/content-disposition-0.5.4.tgz\",\n-      \"integrity\": \"sha512-FveZTNuGw04cxlAiWbzi6zTAL/lhehaWbTtgluJh4/E95DqMwTmha3KZN1aAWA8cFIhHzMZUvLevkw5Rqk+tSQ==\",\n+      \"version\": \"2.0.1\",\n+      \"resolved\": \"https://registry.npmjs.org/content-disposition/-/content-disposition-2.0.1.tgz\",\n+      \"integrity\": \"sha512-e+H0ZXHSWYrENhQzw1LPuP4oF5MzVKmDU6d3hxlvaPEYLLg62MxtQNPRx4SYSuYJSBUgnQIG4HIN2tEtNv7Dog==\",\n       \"license\": \"MIT\",\n-      \"dependencies\": {\n-        \"safe-buffer\": \"5.2.1\"\n-      },\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n+        \"node\": \">=18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/content-type\": {\n-      \"version\": \"1.0.5\",\n-      \"resolved\": \"https://registry.npmjs.org/content-type/-/content-type-1.0.5.tgz\",\n-      \"integrity\": \"sha512-nTjqfcBFEipKdXCv4YDQWCfmcLZKm81ldF0pAopTvyrFGVbcR6P/VAAd5G7N+0tTr8QqiU0tFadD6FK4NtJwOA==\",\n+      \"version\": \"2.1.0\",\n+      \"resolved\": \"https://registry.npmjs.org/content-type/-/content-type-2.1.0.tgz\",\n+      \"integrity\": \"sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag==\",\n       \"license\": \"MIT\",\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n+        \"node\": \">=18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/cookie\": {\n@@ -123,18 +122,29 @@\n       }\n     },\n     \"node_modules/cookie-signature\": {\n-      \"version\": \"1.0.7\",\n-      \"resolved\": \"https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.0.7.tgz\",\n-      \"integrity\": \"sha512-NXdYc3dLr47pBkpUCHtKSwIOQXLVn8dZEuywboCOJY/osA0wFSLlSawr3KN8qXJEyX66FcONTH8EIlVuK0yyFA==\",\n-      \"license\": \"MIT\"\n+      \"version\": \"1.2.2\",\n+      \"resolved\": \"https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.2.2.tgz\",\n+      \"integrity\": \"sha512-D76uU73ulSXrD1UXF4KE2TMxVVwhsnCgfAyTg9k8P6KGZjlXKrOLe4dJQKI3Bxi5wjesZoFXJWElNWBjPZMbhg==\",\n+      \"license\": \"MIT\",\n+      \"engines\": {\n+        \"node\": \">=6.6.0\"\n+      }\n     },\n     \"node_modules/debug\": {\n-      \"version\": \"2.6.9\",\n-      \"resolved\": \"https://registry.npmjs.org/debug/-/debug-2.6.9.tgz\",\n-      \"integrity\": \"sha512-bC7ElrdJaJnPbAP+1EotYvqZsb3ecl5wi6Bfi6BJTUcNowp6cvspg0jXznRTKDjm/E7AdgFBVeAPVMNcKGsHMA==\",\n+      \"version\": \"4.4.3\",\n+      \"resolved\": \"https://registry.npmjs.org/debug/-/debug-4.4.3.tgz\",\n+      \"integrity\": \"sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"ms\": \"2.0.0\"\n+        \"ms\": \"^2.1.3\"\n+      },\n+      \"engines\": {\n+        \"node\": \">=6.0\"\n+      },\n+      \"peerDependenciesMeta\": {\n+        \"supports-color\": {\n+          \"optional\": true\n+        }\n       }\n     },\n     \"node_modules/depd\": {\n@@ -146,16 +156,6 @@\n         \"node\": \">= 0.8\"\n       }\n     },\n-    \"node_modules/destroy\": {\n-      \"version\": \"1.2.0\",\n-      \"resolved\": \"https://registry.npmjs.org/destroy/-/destroy-1.2.0.tgz\",\n-      \"integrity\": \"sha512-2sJGJTaXIIaR1w4iJSNoN0hnMY7Gpc/n8D4qSCJw8QqFWXf7cuAgnEHxBpweaVcPevC2l3KpjYCx3NypQQgaJg==\",\n-      \"license\": \"MIT\",\n-      \"engines\": {\n-        \"node\": \">= 0.8\",\n-        \"npm\": \"1.2.8000 || >= 1.4.16\"\n-      }\n-    },\n     \"node_modules/dunder-proto\": {\n       \"version\": \"1.0.1\",\n       \"resolved\": \"https://registry.npmjs.org/dunder-proto/-/dunder-proto-1.0.1.tgz\",\n@@ -235,45 +235,42 @@\n       }\n     },\n     \"node_modules/express\": {\n-      \"version\": \"4.22.3\",\n-      \"resolved\": \"https://registry.npmjs.org/express/-/express-4.22.3.tgz\",\n-      \"integrity\": \"sha512-Bdcs4+3qlpVlx2NRn6fgX2Ue2/gGRaPeawebgclM0ERSCqDpA+owF1fdPwjJUTAJWMTuAaxjDf+hzb0/4eKvvw==\",\n+      \"version\": \"5.3.0\",\n+      \"resolved\": \"https://registry.npmjs.org/express/-/express-5.3.0.tgz\",\n+      \"integrity\": \"sha512-qCqy1xSoaugxOD4IVHb1ZWdkvCF2W3aE2okKouWj8VwJ+ztskSiXoBnCSJqfKT+cVPJhuJqe9YLbY425+Zh00g==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"accepts\": \"~1.3.8\",\n-        \"array-flatten\": \"1.1.1\",\n-        \"body-parser\": \"~1.20.5\",\n-        \"content-disposition\": \"~0.5.4\",\n-        \"content-type\": \"~1.0.4\",\n-        \"cookie\": \"~0.7.1\",\n-        \"cookie-signature\": \"~1.0.6\",\n-        \"debug\": \"2.6.9\",\n-        \"depd\": \"2.0.0\",\n-        \"encodeurl\": \"~2.0.0\",\n-        \"escape-html\": \"~1.0.3\",\n-        \"etag\": \"~1.8.1\",\n-        \"finalhandler\": \"~1.3.1\",\n-        \"fresh\": \"~0.5.2\",\n-        \"http-errors\": \"~2.0.0\",\n-        \"merge-descriptors\": \"1.0.3\",\n-        \"methods\": \"~1.1.2\",\n-        \"on-finished\": \"~2.4.1\",\n-        \"parseurl\": \"~1.3.3\",\n-        \"path-to-regexp\": \"~0.1.13\",\n-        \"proxy-addr\": \"~2.0.7\",\n-        \"qs\": \"~6.16.0\",\n-        \"range-parser\": \"~1.2.1\",\n-        \"safe-buffer\": \"5.2.1\",\n-        \"send\": \"~0.19.0\",\n-        \"serve-static\": \"~1.16.2\",\n-        \"setprototypeof\": \"1.2.0\",\n-        \"statuses\": \"~2.0.1\",\n-        \"type-is\": \"~1.6.18\",\n-        \"utils-merge\": \"1.0.1\",\n-        \"vary\": \"~1.1.2\"\n-      },\n-      \"engines\": {\n-        \"node\": \">= 0.10.0\"\n+        \"accepts\": \"^2.0.0\",\n+        \"body-parser\": \"^2.3.0\",\n+        \"content-disposition\": \"^2.0.1\",\n+        \"content-type\": \"^2.0.0\",\n+        \"cookie\": \"^0.7.1\",\n+        \"cookie-signature\": \"^1.2.1\",\n+        \"debug\": \"^4.4.0\",\n+        \"depd\": \"^2.0.0\",\n+        \"encodeurl\": \"^2.0.0\",\n+        \"escape-html\": \"^1.0.3\",\n+        \"etag\": \"^1.8.1\",\n+        \"finalhandler\": \"^2.1.0\",\n+        \"fresh\": \"^2.0.0\",\n+        \"http-errors\": \"^2.0.0\",\n+        \"merge-descriptors\": \"^2.0.0\",\n+        \"mime-types\": \"^3.0.0\",\n+        \"on-finished\": \"^2.4.1\",\n+        \"once\": \"^1.4.0\",\n+        \"parseurl\": \"^1.3.3\",\n+        \"proxy-addr\": \"^2.0.8\",\n+        \"qs\": \"^6.16.0\",\n+        \"range-parser\": \"^1.2.1\",\n+        \"router\": \"^2.2.0\",\n+        \"send\": \"^1.1.0\",\n+        \"serve-static\": \"^2.2.0\",\n+        \"statuses\": \"^2.0.1\",\n+        \"type-is\": \"^2.1.0\",\n+        \"vary\": \"^1.1.2\"\n+      },\n+      \"engines\": {\n+        \"node\": \">= 18\"\n       },\n       \"funding\": {\n         \"type\": \"opencollective\",\n@@ -281,21 +278,24 @@\n       }\n     },\n     \"node_modules/finalhandler\": {\n-      \"version\": \"1.3.2\",\n-      \"resolved\": \"https://registry.npmjs.org/finalhandler/-/finalhandler-1.3.2.tgz\",\n-      \"integrity\": \"sha512-aA4RyPcd3badbdABGDuTXCMTtOneUCAYH/gxoYRTZlIJdF0YPWuGqiAsIrhNnnqdXGswYk6dGujem4w80UJFhg==\",\n+      \"version\": \"2.1.1\",\n+      \"resolved\": \"https://registry.npmjs.org/finalhandler/-/finalhandler-2.1.1.tgz\",\n+      \"integrity\": \"sha512-S8KoZgRZN+a5rNwqTxlZZePjT/4cnm0ROV70LedRHZ0p8u9fRID0hJUZQpkKLzro8LfmC8sx23bY6tVNxv8pQA==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"debug\": \"2.6.9\",\n-        \"encodeurl\": \"~2.0.0\",\n-        \"escape-html\": \"~1.0.3\",\n-        \"on-finished\": \"~2.4.1\",\n-        \"parseurl\": \"~1.3.3\",\n-        \"statuses\": \"~2.0.2\",\n-        \"unpipe\": \"~1.0.0\"\n+        \"debug\": \"^4.4.0\",\n+        \"encodeurl\": \"^2.0.0\",\n+        \"escape-html\": \"^1.0.3\",\n+        \"on-finished\": \"^2.4.1\",\n+        \"parseurl\": \"^1.3.3\",\n+        \"statuses\": \"^2.0.1\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.8\"\n+        \"node\": \">= 18.0.0\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/forwarded\": {\n@@ -308,12 +308,12 @@\n       }\n     },\n     \"node_modules/fresh\": {\n-      \"version\": \"0.5.2\",\n-      \"resolved\": \"https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz\",\n-      \"integrity\": \"sha512-zJ2mQYM18rEFOudeV4GShTGIQ7RbzA7ozbU9I/XBpm7kqgMywgmylMwXHxZJmkVoYkna9d2pVXVXPdYTP9ej8Q==\",\n+      \"version\": \"2.0.0\",\n+      \"resolved\": \"https://registry.npmjs.org/fresh/-/fresh-2.0.0.tgz\",\n+      \"integrity\": \"sha512-Rx/WycZ60HOaqLKAi6cHRKKI7zxWbJ31MhntmtwMoaTeF7XFH9hhBp8vITaMidfljRQ6eYWCKkaTK+ykVJHP2A==\",\n       \"license\": \"MIT\",\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n+        \"node\": \">= 0.8\"\n       }\n     },\n     \"node_modules/function-bind\": {\n@@ -419,15 +419,19 @@\n       }\n     },\n     \"node_modules/iconv-lite\": {\n-      \"version\": \"0.4.24\",\n-      \"resolved\": \"https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.4.24.tgz\",\n-      \"integrity\": \"sha512-v3MXnZAcvnywkTUEZomIActle7RXXeedOR31wwl7VlyoXO4Qi9arvSenNQWne1TcRwhCL1HwLI21bEqdpj8/rA==\",\n+      \"version\": \"0.7.3\",\n+      \"resolved\": \"https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.7.3.tgz\",\n+      \"integrity\": \"sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"safer-buffer\": \">= 2.1.2 < 3\"\n+        \"safer-buffer\": \">= 2.1.2 < 3.0.0\"\n       },\n       \"engines\": {\n         \"node\": \">=0.10.0\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/inherits\": {\n@@ -445,6 +449,12 @@\n         \"node\": \">= 0.10\"\n       }\n     },\n+    \"node_modules/is-promise\": {\n+      \"version\": \"4.0.0\",\n+      \"resolved\": \"https://registry.npmjs.org/is-promise/-/is-promise-4.0.0.tgz\",\n+      \"integrity\": \"sha512-hvpoI6korhJMnej285dSg6nu1+e6uxs7zG3BYAm5byqDsgJNWwxzM6z6iZiAgQR4TJ30JmBTOwqZUw3WlyH3AQ==\",\n+      \"license\": \"MIT\"\n+    },\n     \"node_modules/math-intrinsics\": {\n       \"version\": \"1.1.0\",\n       \"resolved\": \"https://registry.npmjs.org/math-intrinsics/-/math-intrinsics-1.1.0.tgz\",\n@@ -455,78 +465,75 @@\n       }\n     },\n     \"node_modules/media-typer\": {\n-      \"version\": \"0.3.0\",\n-      \"resolved\": \"https://registry.npmjs.org/media-typer/-/media-typer-0.3.0.tgz\",\n-      \"integrity\": \"sha512-dq+qelQ9akHpcOl/gUVRTxVIOkAJ1wR3QAvb4RsVjS8oVoFjDGTc679wJYmUmknUF5HwMLOgb5O+a3KxfWapPQ==\",\n+      \"version\": \"1.1.1\",\n+      \"resolved\": \"https://registry.npmjs.org/media-typer/-/media-typer-1.1.1.tgz\",\n+      \"integrity\": \"sha512-yz3xRaG20c6/BOzvYoDaGtPmGscs7YivItZEEqe6GbwNfHuxu9YNmvnEkMzKldAGY4/80pRcQRZSEnhquk9XuQ==\",\n       \"license\": \"MIT\",\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n-      }\n-    },\n-    \"node_modules/merge-descriptors\": {\n-      \"version\": \"1.0.3\",\n-      \"resolved\": \"https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-1.0.3.tgz\",\n-      \"integrity\": \"sha512-gaNvAS7TZ897/rVaZ0nMtAyxNyi/pdbjbAwUpFQpN70GqnVfOiXpeUUMKRBmzXaSQ8DdTX4/0ms62r2K+hE6mQ==\",\n-      \"license\": \"MIT\",\n+        \"node\": \">= 0.8\"\n+      },\n       \"funding\": {\n-        \"url\": \"https://github.com/sponsors/sindresorhus\"\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n-    \"node_modules/methods\": {\n-      \"version\": \"1.1.2\",\n-      \"resolved\": \"https://registry.npmjs.org/methods/-/methods-1.1.2.tgz\",\n-      \"integrity\": \"sha512-iclAHeNqNm68zFtnZ0e+1L2yUIdvzNoauKU4WBA3VvH/vPFieF7qfRlwUZU+DA9P9bPXIS90ulxoUoCH23sV2w==\",\n+    \"node_modules/merge-descriptors\": {\n+      \"version\": \"2.0.0\",\n+      \"resolved\": \"https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-2.0.0.tgz\",\n+      \"integrity\": \"sha512-Snk314V5ayFLhp3fkUREub6WtjBfPdCPY1Ln8/8munuLuiYhsABgBVWsozAG+MWMbVEvcdcpbi9R7ww22l9Q3g==\",\n       \"license\": \"MIT\",\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n-      }\n-    },\n-    \"node_modules/mime\": {\n-      \"version\": \"1.6.0\",\n-      \"resolved\": \"https://registry.npmjs.org/mime/-/mime-1.6.0.tgz\",\n-      \"integrity\": \"sha512-x0Vn8spI+wuJ1O6S7gnbaQg8Pxh4NNHb7KSINmEWKiPE4RKOplvijn+NkmYmmRgP68mc70j2EbeTFRsrswaQeg==\",\n-      \"license\": \"MIT\",\n-      \"bin\": {\n-        \"mime\": \"cli.js\"\n+        \"node\": \">=18\"\n       },\n-      \"engines\": {\n-        \"node\": \">=4\"\n+      \"funding\": {\n+        \"url\": \"https://github.com/sponsors/sindresorhus\"\n       }\n     },\n     \"node_modules/mime-db\": {\n-      \"version\": \"1.52.0\",\n-      \"resolved\": \"https://registry.npmjs.org/mime-db/-/mime-db-1.52.0.tgz\",\n-      \"integrity\": \"sha512-sPU4uV7dYlvtWJxwwxHD0PuihVNiE7TyAbQ5SWxDCB9mUYvOgroQOwYQQOKPJ8CIbE+1ETVlOoK1UC2nU3gYvg==\",\n+      \"version\": \"1.54.0\",\n+      \"resolved\": \"https://registry.npmjs.org/mime-db/-/mime-db-1.54.0.tgz\",\n+      \"integrity\": \"sha512-aU5EJuIN2WDemCcAp2vFBfp/m4EAhWJnUNSSw0ixs7/kXbd6Pg64EmwJkNdFhB8aWt1sH2CTXrLxo/iAGV3oPQ==\",\n       \"license\": \"MIT\",\n       \"engines\": {\n         \"node\": \">= 0.6\"\n       }\n     },\n     \"node_modules/mime-types\": {\n-      \"version\": \"2.1.35\",\n-      \"resolved\": \"https://registry.npmjs.org/mime-types/-/mime-types-2.1.35.tgz\",\n-      \"integrity\": \"sha512-ZDY+bPm5zTTF+YpCrAU9nK0UgICYPT0QtT1NZWFv4s++TNkcgVaT0g6+4R2uI4MjQjzysHB1zxuWL50hzaeXiw==\",\n+      \"version\": \"3.0.2\",\n+      \"resolved\": \"https://registry.npmjs.org/mime-types/-/mime-types-3.0.2.tgz\",\n+      \"integrity\": \"sha512-Lbgzdk0h4juoQ9fCKXW4by0UJqj+nOOrI9MJ1sSj4nI8aI2eo1qmvQEie4VD1glsS250n15LsWsYtCugiStS5A==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"mime-db\": \"1.52.0\"\n+        \"mime-db\": \"^1.54.0\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n+        \"node\": \">=18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/ms\": {\n-      \"version\": \"2.0.0\",\n-      \"resolved\": \"https://registry.npmjs.org/ms/-/ms-2.0.0.tgz\",\n-      \"integrity\": \"sha512-Tpp60P6IUJDTuOq/5Z8cdskzJujfwqfOTkrwIwj7IRISpnkJnT6SyJ4PCPnGMoFjC9ddhal5KVIYtAt97ix05A==\",\n+      \"version\": \"2.1.3\",\n+      \"resolved\": \"https://registry.npmjs.org/ms/-/ms-2.1.3.tgz\",\n+      \"integrity\": \"sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==\",\n       \"license\": \"MIT\"\n     },\n     \"node_modules/negotiator\": {\n-      \"version\": \"0.6.5\",\n-      \"resolved\": \"https://registry.npmjs.org/negotiator/-/negotiator-0.6.5.tgz\",\n-      \"integrity\": \"sha512-vW9jHoEh5h9LhFq1ty5UHkTKj41A4KXFxNhGt9NjLgftg+90zM0JztED16gRa9p+b/8R36ACwBTomlsQVgXnFQ==\",\n+      \"version\": \"1.1.0\",\n+      \"resolved\": \"https://registry.npmjs.org/negotiator/-/negotiator-1.1.0.tgz\",\n+      \"integrity\": \"sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg==\",\n       \"license\": \"MIT\",\n+      \"dependencies\": {\n+        \"content-type\": \"^2.1.0\"\n+      },\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n+        \"node\": \">=18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/object-inspect\": {\n@@ -557,6 +564,15 @@\n         \"url\": \"https://opencollective.com/express\"\n       }\n     },\n+    \"node_modules/once\": {\n+      \"version\": \"1.4.0\",\n+      \"resolved\": \"https://registry.npmjs.org/once/-/once-1.4.0.tgz\",\n+      \"integrity\": \"sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==\",\n+      \"license\": \"ISC\",\n+      \"dependencies\": {\n+        \"wrappy\": \"1\"\n+      }\n+    },\n     \"node_modules/parseurl\": {\n       \"version\": \"1.3.3\",\n       \"resolved\": \"https://registry.npmjs.org/parseurl/-/parseurl-1.3.3.tgz\",\n@@ -567,10 +583,14 @@\n       }\n     },\n     \"node_modules/path-to-regexp\": {\n-      \"version\": \"0.1.13\",\n-      \"resolved\": \"https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-0.1.13.tgz\",\n-      \"integrity\": \"sha512-A/AGNMFN3c8bOlvV9RreMdrv7jsmF9XIfDeCd87+I8RNg6s78BhJxMu69NEMHBSJFxKidViTEdruRwEk/WIKqA==\",\n-      \"license\": \"MIT\"\n+      \"version\": \"8.4.2\",\n+      \"resolved\": \"https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-8.4.2.tgz\",\n+      \"integrity\": \"sha512-qRcuIdP69NPm4qbACK+aDogI5CBDMi1jKe0ry5rSQJz8JVLsC7jV8XpiJjGRLLol3N+R5ihGYcrPLTno6pAdBA==\",\n+      \"license\": \"MIT\",\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n+      }\n     },\n     \"node_modules/proxy-addr\": {\n       \"version\": \"2.0.8\",\n@@ -590,9 +610,9 @@\n       }\n     },\n     \"node_modules/qs\": {\n-      \"version\": \"6.16.3\",\n-      \"resolved\": \"https://registry.npmjs.org/qs/-/qs-6.16.3.tgz\",\n-      \"integrity\": \"sha512-sW09qAaIaVrB8p5tTWxx32sY5b0gZnF2tMBX/vwlv4iv5lvri8GnpYWKRKunDgrOF0YgjFZOPvUh8/QMmYhoww==\",\n+      \"version\": \"6.17.2\",\n+      \"resolved\": \"https://registry.npmjs.org/qs/-/qs-6.17.2.tgz\",\n+      \"integrity\": \"sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==\",\n       \"license\": \"BSD-3-Clause\",\n       \"dependencies\": {\n         \"es-define-property\": \"^1.0.1\",\n@@ -606,48 +626,52 @@\n       }\n     },\n     \"node_modules/range-parser\": {\n-      \"version\": \"1.2.1\",\n-      \"resolved\": \"https://registry.npmjs.org/range-parser/-/range-parser-1.2.1.tgz\",\n-      \"integrity\": \"sha512-Hrgsx+orqoygnmhFbKaHE6c296J+HTAQXoxEF6gNupROmmGJRoyzfG3ccAveqCBrwr/2yxQ5BVd/GTl5agOwSg==\",\n+      \"version\": \"1.3.0\",\n+      \"resolved\": \"https://registry.npmjs.org/range-parser/-/range-parser-1.3.0.tgz\",\n+      \"integrity\": \"sha512-hek2mFQpPuI4E1BBKrSto+BU3e3x4xuarsbiwr3+lf7p44juvFMV0XFWQAP3xUyqXA4RrXLIoaSUGbSt056ZMw==\",\n       \"license\": \"MIT\",\n       \"engines\": {\n         \"node\": \">= 0.6\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/raw-body\": {\n-      \"version\": \"2.5.3\",\n-      \"resolved\": \"https://registry.npmjs.org/raw-body/-/raw-body-2.5.3.tgz\",\n-      \"integrity\": \"sha512-s4VSOf6yN0rvbRZGxs8Om5CWj6seneMwK3oDb4lWDH0UPhWcxwOWw5+qk24bxq87szX1ydrwylIOp2uG1ojUpA==\",\n+      \"version\": \"3.0.2\",\n+      \"resolved\": \"https://registry.npmjs.org/raw-body/-/raw-body-3.0.2.tgz\",\n+      \"integrity\": \"sha512-K5zQjDllxWkf7Z5xJdV0/B0WTNqx6vxG70zJE4N0kBs4LovmEYWJzQGxC9bS9RAKu3bgM40lrd5zoLJ12MQ5BA==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n         \"bytes\": \"~3.1.2\",\n         \"http-errors\": \"~2.0.1\",\n-        \"iconv-lite\": \"~0.4.24\",\n+        \"iconv-lite\": \"~0.7.0\",\n         \"unpipe\": \"~1.0.0\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.8\"\n+        \"node\": \">= 0.10\"\n       }\n     },\n-    \"node_modules/safe-buffer\": {\n-      \"version\": \"5.2.1\",\n-      \"resolved\": \"https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz\",\n-      \"integrity\": \"sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ==\",\n-      \"funding\": [\n-        {\n-          \"type\": \"github\",\n-          \"url\": \"https://github.com/sponsors/feross\"\n-        },\n-        {\n-          \"type\": \"patreon\",\n-          \"url\": \"https://www.patreon.com/feross\"\n-        },\n-        {\n-          \"type\": \"consulting\",\n-          \"url\": \"https://feross.org/support\"\n-        }\n-      ],\n-      \"license\": \"MIT\"\n+    \"node_modules/router\": {\n+      \"version\": \"2.3.0\",\n+      \"resolved\": \"https://registry.npmjs.org/router/-/router-2.3.0.tgz\",\n+      \"integrity\": \"sha512-bpowRfGjEPe8t9R6fJIzhwmyCGAXwKvxBUsgJm+bJukwdcWmUXbMo7p22w7aYmQBPQTUMNqMV39YX0kMou3z8w==\",\n+      \"license\": \"MIT\",\n+      \"dependencies\": {\n+        \"debug\": \"^4.4.0\",\n+        \"depd\": \"^2.0.0\",\n+        \"is-promise\": \"^4.0.0\",\n+        \"parseurl\": \"^1.3.3\",\n+        \"path-to-regexp\": \"^8.0.0\"\n+      },\n+      \"engines\": {\n+        \"node\": \">= 18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n+      }\n     },\n     \"node_modules/safer-buffer\": {\n       \"version\": \"2.1.2\",\n@@ -656,48 +680,48 @@\n       \"license\": \"MIT\"\n     },\n     \"node_modules/send\": {\n-      \"version\": \"0.19.2\",\n-      \"resolved\": \"https://registry.npmjs.org/send/-/send-0.19.2.tgz\",\n-      \"integrity\": \"sha512-VMbMxbDeehAxpOtWJXlcUS5E8iXh6QmN+BkRX1GARS3wRaXEEgzCcB10gTQazO42tpNIya8xIyNx8fll1OFPrg==\",\n+      \"version\": \"1.2.1\",\n+      \"resolved\": \"https://registry.npmjs.org/send/-/send-1.2.1.tgz\",\n+      \"integrity\": \"sha512-1gnZf7DFcoIcajTjTwjwuDjzuz4PPcY2StKPlsGAQ1+YH20IRVrBaXSWmdjowTJ6u8Rc01PoYOGHXfP1mYcZNQ==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"debug\": \"2.6.9\",\n-        \"depd\": \"2.0.0\",\n-        \"destroy\": \"1.2.0\",\n-        \"encodeurl\": \"~2.0.0\",\n-        \"escape-html\": \"~1.0.3\",\n-        \"etag\": \"~1.8.1\",\n-        \"fresh\": \"~0.5.2\",\n-        \"http-errors\": \"~2.0.1\",\n-        \"mime\": \"1.6.0\",\n-        \"ms\": \"2.1.3\",\n-        \"on-finished\": \"~2.4.1\",\n-        \"range-parser\": \"~1.2.1\",\n-        \"statuses\": \"~2.0.2\"\n+        \"debug\": \"^4.4.3\",\n+        \"encodeurl\": \"^2.0.0\",\n+        \"escape-html\": \"^1.0.3\",\n+        \"etag\": \"^1.8.1\",\n+        \"fresh\": \"^2.0.0\",\n+        \"http-errors\": \"^2.0.1\",\n+        \"mime-types\": \"^3.0.2\",\n+        \"ms\": \"^2.1.3\",\n+        \"on-finished\": \"^2.4.1\",\n+        \"range-parser\": \"^1.2.1\",\n+        \"statuses\": \"^2.0.2\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.8.0\"\n+        \"node\": \">= 18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n-    \"node_modules/send/node_modules/ms\": {\n-      \"version\": \"2.1.3\",\n-      \"resolved\": \"https://registry.npmjs.org/ms/-/ms-2.1.3.tgz\",\n-      \"integrity\": \"sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==\",\n-      \"license\": \"MIT\"\n-    },\n     \"node_modules/serve-static\": {\n-      \"version\": \"1.16.3\",\n-      \"resolved\": \"https://registry.npmjs.org/serve-static/-/serve-static-1.16.3.tgz\",\n-      \"integrity\": \"sha512-x0RTqQel6g5SY7Lg6ZreMmsOzncHFU7nhnRWkKgWuMTu5NN0DR5oruckMqRvacAN9d5w6ARnRBXl9xhDCgfMeA==\",\n+      \"version\": \"2.2.1\",\n+      \"resolved\": \"https://registry.npmjs.org/serve-static/-/serve-static-2.2.1.tgz\",\n+      \"integrity\": \"sha512-xRXBn0pPqQTVQiC8wyQrKs2MOlX24zQ0POGaj0kultvoOCstBQM5yvOhAVSUwOMjQtTvsPWoNCHfPGwaaQJhTw==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"encodeurl\": \"~2.0.0\",\n-        \"escape-html\": \"~1.0.3\",\n-        \"parseurl\": \"~1.3.3\",\n-        \"send\": \"~0.19.1\"\n+        \"encodeurl\": \"^2.0.0\",\n+        \"escape-html\": \"^1.0.3\",\n+        \"parseurl\": \"^1.3.3\",\n+        \"send\": \"^1.2.0\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.8.0\"\n+        \"node\": \">= 18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/setprototypeof\": {\n@@ -797,16 +821,21 @@\n       }\n     },\n     \"node_modules/type-is\": {\n-      \"version\": \"1.6.18\",\n-      \"resolved\": \"https://registry.npmjs.org/type-is/-/type-is-1.6.18.tgz\",\n-      \"integrity\": \"sha512-TkRKr9sUTxEH8MdfuCSP7VizJyzRNMjj2J2do2Jr3Kym598JVdEksuzPQCnlFPW4ky9Q+iA+ma9BGm06XQBy8g==\",\n+      \"version\": \"2.1.0\",\n+      \"resolved\": \"https://registry.npmjs.org/type-is/-/type-is-2.1.0.tgz\",\n+      \"integrity\": \"sha512-faYHw0anBbc/kWF3zFTEnxSFOAGUX9GFbOBthvDdLsIlEoWOFOtS0zgCiQYwIskL9iGXZL3kAXD8OoZ4GmMATA==\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n-        \"media-typer\": \"0.3.0\",\n-        \"mime-types\": \"~2.1.24\"\n+        \"content-type\": \"^2.0.0\",\n+        \"media-typer\": \"^1.1.0\",\n+        \"mime-types\": \"^3.0.0\"\n       },\n       \"engines\": {\n-        \"node\": \">= 0.6\"\n+        \"node\": \">= 18\"\n+      },\n+      \"funding\": {\n+        \"type\": \"opencollective\",\n+        \"url\": \"https://opencollective.com/express\"\n       }\n     },\n     \"node_modules/unpipe\": {\n@@ -818,15 +847,6 @@\n         \"node\": \">= 0.8\"\n       }\n     },\n-    \"node_modules/utils-merge\": {\n-      \"version\": \"1.0.1\",\n-      \"resolved\": \"https://registry.npmjs.org/utils-merge/-/utils-merge-1.0.1.tgz\",\n-      \"integrity\": \"sha512-pMZTvIkT1d+TFGvDOqodOclx0QWkkgi6Tdoa8gC8ffGAAqz9pzPTZWAybbsHHoED/ztMtkv/VoYTYyShUn81hA==\",\n-      \"license\": \"MIT\",\n-      \"engines\": {\n-        \"node\": \">= 0.4.0\"\n-      }\n-    },\n     \"node_modules/vary\": {\n       \"version\": \"1.1.2\",\n       \"resolved\": \"https://registry.npmjs.org/vary/-/vary-1.1.2.tgz\",\n@@ -835,6 +855,12 @@\n       \"engines\": {\n         \"node\": \">= 0.8\"\n       }\n+    },\n+    \"node_modules/wrappy\": {\n+      \"version\": \"1.0.2\",\n+      \"resolved\": \"https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz\",\n+      \"integrity\": \"sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==\",\n+      \"license\": \"ISC\"\n     }\n   }\n }\n"
+  },
+  "limits": {
+    "runtimeNetwork": "none",
+    "cpus": 2,
+    "memoryMiB": 1536,
+    "pids": 320,
+    "commandTimeoutSeconds": 180
+  },
+  "reproduce": [
+    "node engine/prepare-evaluation.mjs",
+    "docker build -t upg-recipe-cache:2.2.1 -f engine/eval-recipe.Dockerfile .runs/recipe-cache",
+    "npm run evaluate:three"
+  ]
+}

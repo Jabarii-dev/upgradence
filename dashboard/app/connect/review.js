@@ -1,3 +1,4 @@
+import {Provenance} from '../discovery'
 import {Badge,Cases,Download,Metrics,Pair,I,json} from '../workspace'
 export function Review({packet,profile}){
  const {review:run,digest}=packet
@@ -11,7 +12,8 @@ export function Review({packet,profile}){
  {trace.bump&&<p>Upgrade without repair · {trace.bump.diagnostic}</p>}
  {trace.attempts.map(a=><div key={a.number} className="attempt"><strong>Attempt {a.number}</strong><Badge value={a.verdict}/><p>{a.diagnostic}</p></div>)}
  {trace.model&&<details><summary>Gemini plan and usage<I n="chevron"/></summary>{trace.calls.map((c,i)=><p key={i}>{c.role} · {c.totalTokens??'unreported'} tokens · {(c.ms/1000).toFixed(1)}s</p>)}<pre>{json(trace.plan)}</pre></details>}
- {cases.length>0&&<><h3>Behavior comparison</h3><Cases rows={cases} profile={profile}/><h3>Proposed file changes</h3></>}
+ {run.discovery&&<Provenance data={run.discovery}/>}
+ {cases.length>0&&<><h3>Behavior comparison</h3><Cases rows={cases} profile={run.discovery?{cases:run.discovery.requests}:profile}/><h3>Proposed file changes</h3></>}
  {Object.entries(run.files).map(([name,text])=><details key={name}><summary><I n="code"/>{run.prefix+name}<I n="chevron"/></summary><Pair diff a={run.originals[name]} b={text}/></details>)}
  <small>Review digest · SHA-256</small><code>{digest}</code></div></section>
 }

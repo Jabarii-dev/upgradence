@@ -103,3 +103,14 @@ table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:15px 8px
 [role=alert] a{color:white;text-decoration:underline}
 .working,[role=alert]{position:sticky;bottom:12px;top:12px;z-index:2;box-shadow:0 4px 15px #0004}
 .working{background:#39301e;color:var(--amber);top:auto}
+.findings{padding:16px;background:#0e151b;border:1px solid var(--line);border-radius:10px;font-size:14px;gap:9px}
+.findings dl>div{display:grid;grid-template-columns:95px 1fr;padding:5px 0}
+.findings dd{margin:0;overflow-wrap:anywhere}
+.findings details p{padding:4px 0}
+.scrollHint{display:none}
+@media(max-width:910px){.scrollHint{display:block}}
+.comparison .scroll{overflow-x:auto}
+.comparison table{min-width:760px;font-size:14px}
+.comparison tbody th{vertical-align:top;color:var(--ink)}
+.comparison section{border-left:2px solid #32584e;padding-left:16px;gap:7px}
+.comparison .btn{margin-bottom:12px}

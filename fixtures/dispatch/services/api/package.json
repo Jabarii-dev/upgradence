@@ -1,0 +1,13 @@
+{
+  "name": "parcel-desk",
+  "version": "1.0.0",
+  "dependencies": {
+    "express": "4.22.3"
+  },
+  "private": true,
+  "scripts": {
+    "start": "node http/gateway.js",
+    "build": "node --check http/gateway.js",
+    "test": "node spec/delivery.spec.js"
+  }
+}

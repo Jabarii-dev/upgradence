@@ -1,3 +1,4 @@
+import {roots,discover} from './discovery.mjs'
 import {randomBytes,createHash} from 'node:crypto'
 import {EncryptJWT,jwtDecrypt} from 'jose'
 import {Blocked,hash,validate} from './sandbox.mjs'
@@ -45,11 +46,19 @@ export async function authorize(gh,uid,repo){
   const head=await gh('/repos/'+repo+'/commits/'+encodeURIComponent(info.default_branch))
   return {repo,id:info.id,branch:info.default_branch,sha:head.sha,tree:head.commit.tree.sha}
 }
-export async function checkout(gh,head,config){
-  const p=profile.parse(config)
+async function readRoot(gh,head,root){
   const path='/repos/'+head.repo+'/git/'
-  const prefix=p.root==='.'?'':p.root+'/'
+  const prefix=root==='.'?'':root+'/'
   const snapshot=await gh(path+'trees/'+head.tree+'?recursive=1')
+  requireOK(!snapshot.truncated,'GitHub tree was truncated. Choose a smaller repository.')
+  if(root===undefined){
+    const packages=roots(snapshot.tree.map(e=>e.path))
+    requireOK(packages.length>0,'No supported package.json and npm lockfile pair found within five folders.')
+    requireOK(packages.length<=12,'Too many packages. Select an app using an explicit profile.')
+    if(packages.length!==1)return {packages}
+    return readRoot(gh,head,packages[0])
+  }
+  requireOK(root==='.'||/^[\w-]+(?:\/[\w-]+){0,5}$/.test(root),'Invalid package directory.')
   const entries=snapshot.tree.filter(e=>e.type!=='tree'&&e.path.startsWith(prefix))
   requireOK(!snapshot.truncated&&entries.length>0&&entries.length<=60&&entries.reduce((sum,e)=>sum+e.size,0)<=1200000,'Choose an application directory with 1–60 small text files (1.2 MB total).')
   const files=new Map()
@@ -63,6 +72,18 @@ export async function checkout(gh,head,config){
       files.set(name,new TextDecoder('utf8',{fatal:true,ignoreBOM:true}).decode(content))
     }))
   }
+  return {files,root,prefix}
+}
+export async function scan(gh,head,root){
+  const snapshot=await readRoot(gh,head,root)
+  if(snapshot.packages)return snapshot
+  const report=discover(snapshot.files,snapshot.root)
+  if(report.valid)validate(report.candidate,snapshot.files)
+  return {report,sha:head.sha}
+}
+export async function checkout(gh,head,config){
+  const p=profile.parse(config)
+  const {files,prefix}=await readRoot(gh,head,p.root)
   const plan=validate(p,files)
   return {files,p,plan,prefix}
 }

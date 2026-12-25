@@ -28,8 +28,8 @@ export function Requirements(){
  return <section className="panel req">
  <details><summary><I n="box"/><strong>Repository requirements</strong><span>Public · Node.js 22 · Express 4 · npm · SQLite</span><I n="chevron"/></summary>
  <div className="pad stack"><p>Choose a personal public repository you own. For React + Node, set the profile root to the standalone backend directory, such as <code>server</code>. Only the backend is verified. Shared npm workspaces and frontend-only apps are unsupported.</p>
- <p>Include a pinned Express 4 dependency, npm lockfile, build, tests, a node start script and a seeded SQLite database using better-sqlite3 12.11.1. Include at least one supported pattern in a single JS or TS source file, such as app.del(), two-argument res.json(), express.urlencoded() or destructuring req.body.</p>
- <p>Use up to 60 text files (500 KB each, 1.2 MB total), 800 lockfile entries and 20 synthetic HTTP probes. Gemini accepts up to 32 KB of source and 40 editable lines.</p>
+ <p>Include a pinned Express 4 dependency, npm lockfile, build, tests, a node start script and a seeded SQLite database using node:sqlite or better-sqlite3 12.11.1. Include at least one supported pattern in a single JS or TS source file, such as app.del(), two-argument res.json(), express.urlencoded() or destructuring req.body.</p>
+ <p>Use Discover repository to locate an npm package and inspect its proposed profile. Review auth, writes and reset before execution. Use up to 60 text files (500 KB each, 1.2 MB total), 800 lockfile entries and 20 synthetic HTTP probes. Gemini accepts up to 32 KB of source and 40 editable lines.</p>
  <p><a href={repo+'-demo-shop/fork'} target="_blank" rel="noreferrer">Fork the demo shop ↗</a> to your personal account. Keep the default name, connect GitHub and install Upgradence on your fork. Select it to load its verification profile automatically.</p></div></details></section>
 }
 export default function Intro({state,busy}){

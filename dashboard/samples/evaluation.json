@@ -1,0 +1,1719 @@
+[
+  {
+    "name": "Shop",
+    "commit": "762c7e04e42145adb8320fa52bb63e79dc9c5391",
+    "root": "fixtures/shop",
+    "source": "src/app.ts",
+    "from": "4.22.3",
+    "to": "5.3.0",
+    "profile": "supplied cases, discovered root",
+    "discovery": {
+      "root": "fixtures/shop",
+      "commands": {
+        "build": "tsc",
+        "test": "vitest run",
+        "start": "node dist/server.js"
+      },
+      "express": "4.22.3",
+      "lockVersion": 3,
+      "manifest": "package.json",
+      "lock": "package-lock.json",
+      "sources": [
+        "src/app.ts"
+      ],
+      "entry": "dist/server.js",
+      "tests": [
+        "test/shop.test.ts"
+      ],
+      "docs": [],
+      "routes": [
+        {
+          "file": "src/app.ts",
+          "method": "GET",
+          "path": "/products",
+          "line": 21,
+          "fields": [],
+          "tests": [
+            "test/shop.test.ts"
+          ],
+          "docs": []
+        },
+        {
+          "file": "src/app.ts",
+          "method": "POST",
+          "path": "/orders",
+          "line": 49,
+          "object": "item",
+          "fields": [
+            "productId",
+            "qty"
+          ],
+          "tests": [
+            "test/shop.test.ts"
+          ],
+          "docs": []
+        },
+        {
+          "file": "src/app.ts",
+          "method": "GET",
+          "path": "/orders/:id",
+          "line": 59,
+          "fields": [],
+          "tests": [
+            "test/shop.test.ts"
+          ],
+          "docs": []
+        },
+        {
+          "file": "src/app.ts",
+          "method": "DELETE",
+          "path": "/orders/:id",
+          "line": 74,
+          "fields": [],
+          "tests": [
+            "test/shop.test.ts"
+          ],
+          "docs": []
+        }
+      ],
+      "tables": [
+        "products",
+        "orders"
+      ],
+      "keys": [
+        "SHOP_DB"
+      ],
+      "unknowns": [
+        "Supply synthetic authentication and approved cases. No credentials inferred.",
+        "Only explicitly approved synthetic writes may run. Destructive routes require manual cases.",
+        "Review the suggested GET status against the original tests before capture."
+      ],
+      "valid": true,
+      "provenance": {
+        "root": "inferred",
+        "source": "inferred",
+        "entry": "inferred",
+        "database": "inferred",
+        "tables": "inferred",
+        "cases": "inferred"
+      },
+      "confidence": {
+        "manifest": "direct",
+        "routes": "static literals only",
+        "reset": "requires two matching captures",
+        "auth": "manual only"
+      },
+      "candidate": {
+        "root": "fixtures/shop",
+        "source": "src/app.ts",
+        "entry": "dist/server.js",
+        "database": "SHOP_DB",
+        "tables": [
+          "products",
+          "orders"
+        ],
+        "cases": [
+          {
+            "name": "read-1",
+            "request": {
+              "method": "GET",
+              "path": "/products"
+            },
+            "expected": 200
+          }
+        ]
+      }
+    },
+    "hash": "3c607f378f5f9ca556745ba2fe6b7d2d045d22ec1918cf37f7817cc2fb31a1d6",
+    "harness": "264bdaafb77dd990c3b94847f727a47d0aaa245ce1f4507d781a6f0b5e012eb2",
+    "baselineImage": "sha256:8b819d9351945eaeca08ddfb08725cc84d022873488a0fb7c8550bfa9cbf477e",
+    "coverage": [
+      {
+        "method": "GET",
+        "path": "/products",
+        "count": 2
+      },
+      {
+        "method": "POST",
+        "path": "/orders",
+        "count": 14
+      },
+      {
+        "method": "GET",
+        "path": "/orders/:id",
+        "count": 2
+      },
+      {
+        "method": "DELETE",
+        "path": "/orders/:id",
+        "count": 2
+      }
+    ],
+    "accepted": [
+      {
+        "name": "catalog",
+        "origin": "manual",
+        "status": 200
+      },
+      {
+        "name": "json",
+        "origin": "manual",
+        "status": 201
+      },
+      {
+        "name": "nested",
+        "origin": "manual",
+        "status": 201
+      },
+      {
+        "name": "empty",
+        "origin": "manual",
+        "status": 400
+      },
+      {
+        "name": "unparsed",
+        "origin": "manual",
+        "status": 400
+      },
+      {
+        "name": "zero",
+        "origin": "manual",
+        "status": 400
+      },
+      {
+        "name": "negative",
+        "origin": "manual",
+        "status": 400
+      },
+      {
+        "name": "fraction",
+        "origin": "manual",
+        "status": 400
+      },
+      {
+        "name": "shortage",
+        "origin": "manual",
+        "status": 409
+      },
+      {
+        "name": "anonymous",
+        "origin": "manual",
+        "status": 401
+      },
+      {
+        "name": "foreign read",
+        "origin": "manual",
+        "status": 404
+      },
+      {
+        "name": "foreign cancel",
+        "origin": "manual",
+        "status": 404
+      },
+      {
+        "name": "owner read",
+        "origin": "manual",
+        "status": 200
+      },
+      {
+        "name": "cancel",
+        "origin": "manual",
+        "status": 204
+      },
+      {
+        "name": "discover-b0f033be72",
+        "origin": "generated",
+        "endpoint": "GET /products",
+        "kind": "query boundary",
+        "evidence": {
+          "file": "src/app.ts",
+          "line": 21,
+          "tests": [
+            "test/shop.test.ts"
+          ],
+          "docs": [],
+          "fields": []
+        },
+        "status": 200
+      },
+      {
+        "name": "discover-6f20900472",
+        "origin": "generated",
+        "endpoint": "POST /orders",
+        "kind": "nested form",
+        "evidence": {
+          "file": "src/app.ts",
+          "line": 49,
+          "tests": [
+            "test/shop.test.ts"
+          ],
+          "docs": [],
+          "fields": [
+            "productId",
+            "qty"
+          ]
+        },
+        "status": 201
+      },
+      {
+        "name": "discover-b0edeb29bb",
+        "origin": "generated",
+        "endpoint": "POST /orders",
+        "kind": "unparsed text",
+        "evidence": {
+          "file": "src/app.ts",
+          "line": 49,
+          "tests": [
+            "test/shop.test.ts"
+          ],
+          "docs": [],
+          "fields": [
+            "productId",
+            "qty"
+          ]
+        },
+        "status": 400
+      },
+      {
+        "name": "discover-ab0eb5ccb8",
+        "origin": "generated",
+        "endpoint": "POST /orders",
+        "kind": "invalid object",
+        "evidence": {
+          "file": "src/app.ts",
+          "line": 49,
+          "tests": [
+            "test/shop.test.ts"
+          ],
+          "docs": [],
+          "fields": [
+            "productId",
+            "qty"
+          ]
+        },
+        "status": 400
+      },
+      {
+        "name": "discover-93cf1f16a6",
+        "origin": "generated",
+        "endpoint": "POST /orders",
+        "kind": "JSON transition",
+        "evidence": {
+          "file": "src/app.ts",
+          "line": 49,
+          "tests": [
+            "test/shop.test.ts"
+          ],
+          "docs": [],
+          "fields": [
+            "productId",
+            "qty"
+          ]
+        },
+        "status": 201
+      },
+      {
+        "name": "discover-7b3625a8d8",
+        "origin": "generated",
+        "endpoint": "POST /orders",
+        "kind": "anonymous",
+        "evidence": {
+          "file": "src/app.ts",
+          "line": 49,
+          "tests": [
+            "test/shop.test.ts"
+          ],
+          "docs": [],
+          "fields": [
+            "productId",
+            "qty"
+          ]
+        },
+        "status": 401
+      }
+    ],
+    "rejected": [
+      {
+        "endpoint": "POST /orders",
+        "kind": "empty",
+        "reason": "Already covered"
+      },
+      {
+        "endpoint": "GET /orders/:id",
+        "kind": "invalid parameter",
+        "reason": "Probe budget"
+      },
+      {
+        "endpoint": "DELETE /orders/:id",
+        "kind": "write",
+        "reason": "Manual only"
+      }
+    ],
+    "captures": 2,
+    "tamper": "rejected",
+    "cells": [
+      {
+        "method": "Bump",
+        "verdict": "REJECT",
+        "attempts": [],
+        "calls": [],
+        "cost": null,
+        "build": "pass",
+        "tests": "failed",
+        "probes": "not reached",
+        "security": "integrity passed",
+        "diffs": [],
+        "ms": 6555,
+        "wallWithSetupMs": 62413
+      },
+      {
+        "method": "Codemod",
+        "verdict": "REJECT",
+        "attempts": [],
+        "calls": [],
+        "cost": null,
+        "build": "failed",
+        "tests": "not reached",
+        "probes": "not reached",
+        "security": "integrity passed",
+        "recipe": {
+          "cli": "codemod 2.2.1",
+          "versions": [
+            "v5-migration-recipe/1.1.0--a27844ee4f7b591234228a6e6008da1323012db7c101759fba174a1d3b89afbb",
+            "back-redirect-deprecated/1.0.0--718726e9c952714b7ea4f118c96bac16eb03a331655261cdda877611597c5acc",
+            "explicit-request-params/1.0.0--0eb535e7c682757ad2a361fc8cf204877b6c2b05288541a73086da08b3d464e4",
+            "pluralize-method-names/1.0.0--852623eb685d0354635c6e219f3ec33587b53120de4b5b8a0161784503e7305b",
+            "status-send-order/1.0.0--7655f18b1d1a9cd70f1b03ec9dd18a13e6f56c17a772ee448a2cb2f3a93b2947",
+            "redirect-arg-order/1.0.0--1a615adbe44b91e5a84541ea3b5c0a67b907eada3f0dba8eb73388f656b81c58",
+            "camelcase-sendfile/1.0.0--0fbc4baf2ab09ea4a7e773b31d94556f85741ae717d3bc263f292ff5e50939a8",
+            "route-del-to-delete/1.0.0--8a6188e2592cac51621a8ab0907fff70075d48a05e8ccc5ed27d9d2bb66be53d",
+            "static-dotfiles/1.0.0--03ec6bb2f410b7f0356199d885421284c12ba44e97b55916674f0204a3148780",
+            "static-mime/1.0.0--d7c1739c0629c0e601ef1953264d3816a0e77e97ae0f6e8bbb18a1dadd5bb8f3",
+            "sendfile-options/1.0.0--af1cbd21dd40b3960aad1a864574728039131cfc6140333e817c5f9fe245d6db"
+          ],
+          "changed": [
+            "package.json",
+            "src/app.ts"
+          ]
+        },
+        "diffs": [],
+        "ms": 6777,
+        "wallWithSetupMs": 62635
+      },
+      {
+        "method": "Gemini",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "verdict": "REJECT",
+            "reason": "Outside approved syntax at line 19. Use a single statement without comments."
+          },
+          {
+            "n": 2,
+            "build": "pass",
+            "tests": "pass",
+            "security": "integrity passed",
+            "probes": "20/20",
+            "diffs": [],
+            "verdict": "PASS",
+            "patchHash": "0298a83be99022e14c8d7338714d060bb5a5a0aef9a6768f843d6ff84dd95a48"
+          }
+        ],
+        "calls": [
+          {
+            "role": "planner",
+            "model": "gemini-3.5-flash-lite",
+            "guide": "https://expressjs.com/en/guide/migrating-5/",
+            "inputTokens": 1380,
+            "outputTokens": 313,
+            "totalTokens": 1693,
+            "ms": 1713
+          },
+          {
+            "role": "patch",
+            "model": "gemini-3.5-flash-lite",
+            "guide": "https://expressjs.com/en/guide/migrating-5/",
+            "inputTokens": 1671,
+            "outputTokens": 225,
+            "totalTokens": 1896,
+            "ms": 973
+          },
+          {
+            "role": "patch",
+            "model": "gemini-3.5-flash-lite",
+            "guide": "https://expressjs.com/en/guide/migrating-5/",
+            "inputTokens": 1675,
+            "outputTokens": 215,
+            "totalTokens": 1890,
+            "ms": 1099
+          }
+        ],
+        "cost": null,
+        "build": "pass",
+        "tests": "pass",
+        "probes": "20/20",
+        "security": "integrity passed",
+        "model": "gemini-3.5-flash-lite",
+        "n": 2,
+        "diffs": [],
+        "patchHash": "0298a83be99022e14c8d7338714d060bb5a5a0aef9a6768f843d6ff84dd95a48",
+        "ms": 21034,
+        "wallWithSetupMs": 76892
+      }
+    ],
+    "targetImage": "sha256:21369aaa3e55ac7b7bbbc57b893c1d703aad1202736def37b820ad9154e74941",
+    "targetLock": "93440c5e011cfb39f3b3418d8acf7978b66e241d3552f291893bbf57bb2a6dd3",
+    "setupMs": 55858,
+    "control": {
+      "method": "Rules control",
+      "verdict": "PASS",
+      "attempts": [],
+      "calls": [],
+      "cost": null,
+      "build": "pass",
+      "tests": "pass",
+      "probes": "20/20",
+      "security": "integrity passed",
+      "diffs": [],
+      "patchHash": "0298a83be99022e14c8d7338714d060bb5a5a0aef9a6768f843d6ff84dd95a48",
+      "ms": 20273
+    },
+    "totalMs": 110501
+  },
+  {
+    "name": "Reading list",
+    "commit": "4da524eef22a01fed59ecc52106f8ed0bfde2a00",
+    "root": ".",
+    "source": "lib/routes.cjs",
+    "from": "4.22.3",
+    "to": "5.3.0",
+    "profile": "supplied cases, discovered root",
+    "discovery": {
+      "root": ".",
+      "commands": {
+        "build": "node --check lib/routes.cjs",
+        "test": "node --test",
+        "start": "node index.cjs"
+      },
+      "express": "4.22.3",
+      "lockVersion": 3,
+      "manifest": "package.json",
+      "lock": "package-lock.json",
+      "sources": [
+        "lib/routes.cjs"
+      ],
+      "entry": "index.cjs",
+      "tests": [
+        "test/library.test.cjs"
+      ],
+      "docs": [],
+      "routes": [
+        {
+          "file": "lib/routes.cjs",
+          "method": "GET",
+          "path": "/books",
+          "line": 10,
+          "fields": [],
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": []
+        },
+        {
+          "file": "lib/routes.cjs",
+          "method": "POST",
+          "path": "/books",
+          "line": 11,
+          "object": "book",
+          "fields": [
+            "title"
+          ],
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": []
+        },
+        {
+          "file": "lib/routes.cjs",
+          "method": "DELETE",
+          "path": "/books/:id",
+          "line": 20,
+          "fields": [],
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": []
+        }
+      ],
+      "tables": [
+        "books"
+      ],
+      "keys": [
+        "LIBRARY_FILE"
+      ],
+      "unknowns": [
+        "Only explicitly approved synthetic writes may run. Destructive routes require manual cases.",
+        "Review the suggested GET status against the original tests before capture."
+      ],
+      "valid": true,
+      "provenance": {
+        "root": "inferred",
+        "source": "inferred",
+        "entry": "inferred",
+        "database": "inferred",
+        "tables": "inferred",
+        "cases": "inferred"
+      },
+      "confidence": {
+        "manifest": "direct",
+        "routes": "static literals only",
+        "reset": "requires two matching captures",
+        "auth": "manual only"
+      },
+      "candidate": {
+        "root": ".",
+        "source": "lib/routes.cjs",
+        "entry": "index.cjs",
+        "database": "LIBRARY_FILE",
+        "tables": [
+          "books"
+        ],
+        "cases": [
+          {
+            "name": "read-1",
+            "request": {
+              "method": "GET",
+              "path": "/books"
+            },
+            "expected": 200
+          }
+        ]
+      }
+    },
+    "hash": "3d9684021f9a3279c2b40a168494c6a86d146a79807fbf4b62307637a209240a",
+    "harness": "264bdaafb77dd990c3b94847f727a47d0aaa245ce1f4507d781a6f0b5e012eb2",
+    "baselineImage": "sha256:29d057f9b5552779187b70def2db448e99dedb1512bbe61e19d325d941b4184a",
+    "coverage": [
+      {
+        "method": "GET",
+        "path": "/books",
+        "count": 2
+      },
+      {
+        "method": "POST",
+        "path": "/books",
+        "count": 9
+      },
+      {
+        "method": "DELETE",
+        "path": "/books/:id",
+        "count": 2
+      }
+    ],
+    "accepted": [
+      {
+        "name": "catalog",
+        "origin": "manual",
+        "status": 200
+      },
+      {
+        "name": "create",
+        "origin": "manual",
+        "status": 201
+      },
+      {
+        "name": "nested",
+        "origin": "manual",
+        "status": 201
+      },
+      {
+        "name": "empty",
+        "origin": "manual",
+        "status": 422
+      },
+      {
+        "name": "unparsed",
+        "origin": "manual",
+        "status": 422
+      },
+      {
+        "name": "duplicate",
+        "origin": "manual",
+        "status": 409
+      },
+      {
+        "name": "delete",
+        "origin": "manual",
+        "status": 204
+      },
+      {
+        "name": "missing",
+        "origin": "manual",
+        "status": 404
+      },
+      {
+        "name": "discover-ea0274b79b",
+        "origin": "generated",
+        "endpoint": "GET /books",
+        "kind": "query boundary",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 10,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": []
+        },
+        "status": 200
+      },
+      {
+        "name": "discover-92a542e4ac",
+        "origin": "generated",
+        "endpoint": "POST /books",
+        "kind": "nested form",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 11,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": [
+            "title"
+          ]
+        },
+        "status": 201
+      },
+      {
+        "name": "discover-43767d2179",
+        "origin": "generated",
+        "endpoint": "POST /books",
+        "kind": "unparsed text",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 11,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": [
+            "title"
+          ]
+        },
+        "status": 422
+      },
+      {
+        "name": "discover-8a6d0be2f5",
+        "origin": "generated",
+        "endpoint": "POST /books",
+        "kind": "invalid object",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 11,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": [
+            "title"
+          ]
+        },
+        "status": 422
+      },
+      {
+        "name": "discover-48cfe7a448",
+        "origin": "generated",
+        "endpoint": "POST /books",
+        "kind": "JSON transition",
+        "evidence": {
+          "file": "lib/routes.cjs",
+          "line": 11,
+          "tests": [
+            "test/library.test.cjs"
+          ],
+          "docs": [],
+          "fields": [
+            "title"
+          ]
+        },
+        "status": 201
+      }
+    ],
+    "rejected": [
+      {
+        "endpoint": "POST /books",
+        "kind": "empty",
+        "reason": "Already covered"
+      },
+      {
+        "endpoint": "DELETE /books/:id",
+        "kind": "write",
+        "reason": "Manual only"
+      }
+    ],
+    "captures": 2,
+    "tamper": "rejected",
+    "cells": [
+      {
+        "method": "Bump",
+        "verdict": "REJECT",
+        "attempts": [],
+        "calls": [],
+        "cost": null,
+        "build": "pass",
+        "tests": "failed",
+        "probes": "not reached",
+        "security": "integrity passed",
+        "diffs": [],
+        "ms": 1851,
+        "wallWithSetupMs": 28794
+      },
+      {
+        "method": "Codemod",
+        "verdict": "REJECT",
+        "attempts": [],
+        "calls": [],
+        "cost": null,
+        "build": "pass",
+        "tests": "pass",
+        "probes": "8/13",
+        "security": "integrity passed",
+        "recipe": {
+          "cli": "codemod 2.2.1",
+          "versions": [
+            "v5-migration-recipe/1.1.0--a27844ee4f7b591234228a6e6008da1323012db7c101759fba174a1d3b89afbb",
+            "back-redirect-deprecated/1.0.0--718726e9c952714b7ea4f118c96bac16eb03a331655261cdda877611597c5acc",
+            "explicit-request-params/1.0.0--0eb535e7c682757ad2a361fc8cf204877b6c2b05288541a73086da08b3d464e4",
+            "pluralize-method-names/1.0.0--852623eb685d0354635c6e219f3ec33587b53120de4b5b8a0161784503e7305b",
+            "status-send-order/1.0.0--7655f18b1d1a9cd70f1b03ec9dd18a13e6f56c17a772ee448a2cb2f3a93b2947",
+            "redirect-arg-order/1.0.0--1a615adbe44b91e5a84541ea3b5c0a67b907eada3f0dba8eb73388f656b81c58",
+            "camelcase-sendfile/1.0.0--0fbc4baf2ab09ea4a7e773b31d94556f85741ae717d3bc263f292ff5e50939a8",
+            "route-del-to-delete/1.0.0--8a6188e2592cac51621a8ab0907fff70075d48a05e8ccc5ed27d9d2bb66be53d",
+            "static-dotfiles/1.0.0--03ec6bb2f410b7f0356199d885421284c12ba44e97b55916674f0204a3148780",
+            "static-mime/1.0.0--d7c1739c0629c0e601ef1953264d3816a0e77e97ae0f6e8bbb18a1dadd5bb8f3",
+            "sendfile-options/1.0.0--af1cbd21dd40b3960aad1a864574728039131cfc6140333e817c5f9fe245d6db"
+          ],
+          "changed": [
+            "lib/routes.cjs",
+            "package.json"
+          ]
+        },
+        "diffs": [
+          {
+            "name": "nested",
+            "origin": "manual",
+            "http": [
+              201,
+              422
+            ],
+            "db": [
+              "final"
+            ]
+          },
+          {
+            "name": "empty",
+            "origin": "manual",
+            "http": [
+              422,
+              500
+            ],
+            "db": []
+          },
+          {
+            "name": "unparsed",
+            "origin": "manual",
+            "http": [
+              422,
+              500
+            ],
+            "db": []
+          },
+          {
+            "name": "discover-92a542e4ac",
+            "origin": "generated",
+            "http": [
+              201,
+              422
+            ],
+            "db": [
+              "final"
+            ],
+            "example": {
+              "request": {
+                "method": "POST",
+                "path": "/books",
+                "type": "application/x-www-form-urlencoded",
+                "body": "book[title]=sample"
+              },
+              "before": {
+                "name": "discover-92a542e4ac",
+                "seed": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 201,
+                  "contentType": "application/json; charset=utf-8",
+                  "location": null,
+                  "body": {
+                    "id": 2,
+                    "title": "sample"
+                  }
+                },
+                "final": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    },
+                    {
+                      "id": 2,
+                      "title": "sample"
+                    }
+                  ]
+                }
+              },
+              "after": {
+                "name": "discover-92a542e4ac",
+                "seed": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 422,
+                  "contentType": "application/json; charset=utf-8",
+                  "location": null,
+                  "body": {
+                    "error": "Title required"
+                  }
+                },
+                "final": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "name": "discover-43767d2179",
+            "origin": "generated",
+            "http": [
+              422,
+              500
+            ],
+            "db": [],
+            "example": {
+              "request": {
+                "method": "POST",
+                "path": "/books",
+                "type": "text/plain",
+                "body": "synthetic"
+              },
+              "before": {
+                "name": "discover-43767d2179",
+                "seed": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 422,
+                  "contentType": "application/json; charset=utf-8",
+                  "location": null,
+                  "body": {
+                    "error": "Title required"
+                  }
+                },
+                "final": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                }
+              },
+              "after": {
+                "name": "discover-43767d2179",
+                "seed": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 500,
+                  "contentType": "text/html; charset=utf-8",
+                  "location": null,
+                  "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;book&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /tmp/project/lib/routes.cjs:12:13<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at next (/app/node_modules/router/lib/route.js:163:13)<br> &nbsp; &nbsp;at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)<br> &nbsp; &nbsp;at handle (/app/node_modules/router/index.js:449:11)<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at /app/node_modules/router/index.js:309:15<br> &nbsp; &nbsp;at processParams (/app/node_modules/router/index.js:619:12)<br> &nbsp; &nbsp;at next (/app/node_modules/router/index.js:305:5)<br> &nbsp; &nbsp;at read (/app/node_modules/body-parser/lib/read.js:68:5)</pre>\n</body>\n</html>\n"
+                },
+                "final": {
+                  "books": [
+                    {
+                      "id": 1,
+                      "title": "Dune"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "ms": 6524,
+        "wallWithSetupMs": 33467
+      },
+      {
+        "method": "Gemini",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "build": "pass",
+            "tests": "pass",
+            "security": "integrity passed",
+            "probes": "13/13",
+            "diffs": [],
+            "verdict": "PASS",
+            "patchHash": "4473f30eb65172a17aa963a817ef9286f42406ae512c72d5c54afbf00237b1e8"
+          }
+        ],
+        "calls": [
+          {
+            "role": "planner",
+            "model": "gemini-3.5-flash-lite",
+            "guide": "https://expressjs.com/en/guide/migrating-5/",
+            "inputTokens": 536,
+            "outputTokens": 186,
+            "totalTokens": 722,
+            "ms": 1231
+          },
+          {
+            "role": "patch",
+            "model": "gemini-3.5-flash-lite",
+            "guide": "https://expressjs.com/en/guide/migrating-5/",
+            "inputTokens": 720,
+            "outputTokens": 164,
+            "totalTokens": 884,
+            "ms": 990
+          }
+        ],
+        "cost": null,
+        "build": "pass",
+        "tests": "pass",
+        "probes": "13/13",
+        "security": "integrity passed",
+        "model": "gemini-3.5-flash-lite",
+        "n": 1,
+        "diffs": [],
+        "patchHash": "4473f30eb65172a17aa963a817ef9286f42406ae512c72d5c54afbf00237b1e8",
+        "ms": 7741,
+        "wallWithSetupMs": 34684
+      }
+    ],
+    "targetImage": "sha256:59ff670c493825bf3fe358cad9bd86b6b4365d06fda4449a45777f3734aa2aad",
+    "targetLock": "b0e98bc01ffec968ba73a38d750429ff7801407fcf22c347310751dbc947efd2",
+    "setupMs": 26943,
+    "control": {
+      "method": "Rules control",
+      "verdict": "PASS",
+      "attempts": [],
+      "calls": [],
+      "cost": null,
+      "build": "pass",
+      "tests": "pass",
+      "probes": "13/13",
+      "security": "integrity passed",
+      "diffs": [],
+      "patchHash": "4473f30eb65172a17aa963a817ef9286f42406ae512c72d5c54afbf00237b1e8",
+      "ms": 6323
+    },
+    "totalMs": 49386
+  },
+  {
+    "name": "Parcel desk",
+    "commit": "e75377a407254d08d3c5059a1063b8cae349c198",
+    "root": "services/api",
+    "source": "http/gateway.js",
+    "from": "4.22.3",
+    "to": "5.3.0",
+    "profile": "inferred, reviewed synthetic writes",
+    "discovery": {
+      "root": "services/api",
+      "commands": {
+        "build": "node --check http/gateway.js",
+        "test": "node spec/delivery.spec.js",
+        "start": "node http/gateway.js"
+      },
+      "express": "4.22.3",
+      "lockVersion": 3,
+      "manifest": "package.json",
+      "lock": "package-lock.json",
+      "sources": [
+        "http/gateway.js"
+      ],
+      "entry": "http/gateway.js",
+      "tests": [
+        "spec/delivery.spec.js"
+      ],
+      "docs": [],
+      "routes": [
+        {
+          "file": "http/gateway.js",
+          "method": "GET",
+          "path": "/v1/parcels",
+          "line": 9,
+          "fields": [],
+          "query": "zone",
+          "tests": [
+            "spec/delivery.spec.js"
+          ],
+          "docs": []
+        },
+        {
+          "file": "http/gateway.js",
+          "method": "POST",
+          "path": "/v1/parcels",
+          "line": 13,
+          "object": "parcel",
+          "fields": [
+            "zone"
+          ],
+          "tests": [
+            "spec/delivery.spec.js"
+          ],
+          "docs": []
+        }
+      ],
+      "tables": [
+        "parcels"
+      ],
+      "keys": [
+        "PARCEL_PATH"
+      ],
+      "unknowns": [
+        "Only explicitly approved synthetic writes may run. Destructive routes require manual cases.",
+        "Review the suggested GET status against the original tests before capture."
+      ],
+      "valid": true,
+      "provenance": {
+        "root": "inferred",
+        "source": "inferred",
+        "entry": "inferred",
+        "database": "inferred",
+        "tables": "inferred",
+        "cases": "inferred"
+      },
+      "confidence": {
+        "manifest": "direct",
+        "routes": "static literals only",
+        "reset": "requires two matching captures",
+        "auth": "manual only"
+      },
+      "candidate": {
+        "root": "services/api",
+        "source": "http/gateway.js",
+        "entry": "http/gateway.js",
+        "database": "PARCEL_PATH",
+        "tables": [
+          "parcels"
+        ],
+        "cases": [
+          {
+            "name": "read-1",
+            "request": {
+              "method": "GET",
+              "path": "/v1/parcels"
+            },
+            "expected": 200
+          }
+        ]
+      }
+    },
+    "hash": "10745f86017a1d79acb741d3e3f2ab18dc25af5c83562a4608967e6a5a43e65c",
+    "harness": "264bdaafb77dd990c3b94847f727a47d0aaa245ce1f4507d781a6f0b5e012eb2",
+    "baselineImage": "sha256:51be45898e5d17430c8909870b4c7a70898e15dbac55d681c9a419b29dfa5dbe",
+    "coverage": [
+      {
+        "method": "GET",
+        "path": "/v1/parcels",
+        "count": 2
+      },
+      {
+        "method": "POST",
+        "path": "/v1/parcels",
+        "count": 5
+      }
+    ],
+    "accepted": [
+      {
+        "name": "read-1",
+        "origin": "inferred",
+        "status": 200
+      },
+      {
+        "name": "discover-f7f36ea66b",
+        "origin": "generated",
+        "endpoint": "GET /v1/parcels",
+        "kind": "query boundary",
+        "evidence": {
+          "file": "http/gateway.js",
+          "line": 9,
+          "tests": [
+            "spec/delivery.spec.js"
+          ],
+          "docs": [],
+          "fields": []
+        },
+        "status": 200
+      },
+      {
+        "name": "discover-1f43b6b21a",
+        "origin": "generated",
+        "endpoint": "POST /v1/parcels",
+        "kind": "nested form",
+        "evidence": {
+          "file": "http/gateway.js",
+          "line": 13,
+          "tests": [
+            "spec/delivery.spec.js"
+          ],
+          "docs": [],
+          "fields": [
+            "zone"
+          ]
+        },
+        "status": 201
+      },
+      {
+        "name": "discover-1ece81c95b",
+        "origin": "generated",
+        "endpoint": "POST /v1/parcels",
+        "kind": "unparsed text",
+        "evidence": {
+          "file": "http/gateway.js",
+          "line": 13,
+          "tests": [
+            "spec/delivery.spec.js"
+          ],
+          "docs": [],
+          "fields": [
+            "zone"
+          ]
+        },
+        "status": 422
+      },
+      {
+        "name": "discover-f21b863bf1",
+        "origin": "generated",
+        "endpoint": "POST /v1/parcels",
+        "kind": "empty",
+        "evidence": {
+          "file": "http/gateway.js",
+          "line": 13,
+          "tests": [
+            "spec/delivery.spec.js"
+          ],
+          "docs": [],
+          "fields": [
+            "zone"
+          ]
+        },
+        "status": 422
+      },
+      {
+        "name": "discover-0a9eae6bbb",
+        "origin": "generated",
+        "endpoint": "POST /v1/parcels",
+        "kind": "invalid object",
+        "evidence": {
+          "file": "http/gateway.js",
+          "line": 13,
+          "tests": [
+            "spec/delivery.spec.js"
+          ],
+          "docs": [],
+          "fields": [
+            "zone"
+          ]
+        },
+        "status": 422
+      },
+      {
+        "name": "discover-6826b778f8",
+        "origin": "generated",
+        "endpoint": "POST /v1/parcels",
+        "kind": "JSON transition",
+        "evidence": {
+          "file": "http/gateway.js",
+          "line": 13,
+          "tests": [
+            "spec/delivery.spec.js"
+          ],
+          "docs": [],
+          "fields": [
+            "zone"
+          ]
+        },
+        "status": 201
+      }
+    ],
+    "rejected": [],
+    "captures": 2,
+    "tamper": "rejected",
+    "cells": [
+      {
+        "method": "Bump",
+        "verdict": "REJECT",
+        "attempts": [],
+        "calls": [],
+        "cost": null,
+        "build": "pass",
+        "tests": "failed",
+        "probes": "not reached",
+        "security": "integrity passed",
+        "diffs": [],
+        "ms": 1487,
+        "wallWithSetupMs": 27976
+      },
+      {
+        "method": "Codemod",
+        "verdict": "REJECT",
+        "attempts": [],
+        "calls": [],
+        "cost": null,
+        "build": "pass",
+        "tests": "pass",
+        "probes": "4/7",
+        "security": "integrity passed",
+        "recipe": {
+          "cli": "codemod 2.2.1",
+          "versions": [
+            "v5-migration-recipe/1.1.0--a27844ee4f7b591234228a6e6008da1323012db7c101759fba174a1d3b89afbb",
+            "back-redirect-deprecated/1.0.0--718726e9c952714b7ea4f118c96bac16eb03a331655261cdda877611597c5acc",
+            "explicit-request-params/1.0.0--0eb535e7c682757ad2a361fc8cf204877b6c2b05288541a73086da08b3d464e4",
+            "pluralize-method-names/1.0.0--852623eb685d0354635c6e219f3ec33587b53120de4b5b8a0161784503e7305b",
+            "status-send-order/1.0.0--7655f18b1d1a9cd70f1b03ec9dd18a13e6f56c17a772ee448a2cb2f3a93b2947",
+            "redirect-arg-order/1.0.0--1a615adbe44b91e5a84541ea3b5c0a67b907eada3f0dba8eb73388f656b81c58",
+            "camelcase-sendfile/1.0.0--0fbc4baf2ab09ea4a7e773b31d94556f85741ae717d3bc263f292ff5e50939a8",
+            "route-del-to-delete/1.0.0--8a6188e2592cac51621a8ab0907fff70075d48a05e8ccc5ed27d9d2bb66be53d",
+            "static-dotfiles/1.0.0--03ec6bb2f410b7f0356199d885421284c12ba44e97b55916674f0204a3148780",
+            "static-mime/1.0.0--d7c1739c0629c0e601ef1953264d3816a0e77e97ae0f6e8bbb18a1dadd5bb8f3",
+            "sendfile-options/1.0.0--af1cbd21dd40b3960aad1a864574728039131cfc6140333e817c5f9fe245d6db"
+          ],
+          "changed": [
+            "http/gateway.js",
+            "package.json"
+          ]
+        },
+        "diffs": [
+          {
+            "name": "discover-1f43b6b21a",
+            "origin": "generated",
+            "http": [
+              201,
+              422
+            ],
+            "db": [
+              "final"
+            ],
+            "example": {
+              "request": {
+                "method": "POST",
+                "path": "/v1/parcels",
+                "type": "application/x-www-form-urlencoded",
+                "body": "parcel[zone]=sample"
+              },
+              "before": {
+                "name": "discover-1f43b6b21a",
+                "seed": {
+                  "parcels": [
+                    {
+                      "id": 1,
+                      "zone": "west"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 201,
+                  "contentType": "application/json; charset=utf-8",
+                  "location": null,
+                  "body": {
+                    "id": 2,
+                    "zone": "sample"
+                  }
+                },
+                "final": {
+                  "parcels": [
+                    {
+                      "id": 1,
+                      "zone": "west"
+                    },
+                    {
+                      "id": 2,
+                      "zone": "sample"
+                    }
+                  ]
+                }
+              },
+              "after": {
+                "name": "discover-1f43b6b21a",
+                "seed": {
+                  "parcels": [
+                    {
+                      "id": 1,
+                      "zone": "west"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 422,
+                  "contentType": "application/json; charset=utf-8",
+                  "location": null,
+                  "body": {
+                    "error": "zone required"
+                  }
+                },
+                "final": {
+                  "parcels": [
+                    {
+                      "id": 1,
+                      "zone": "west"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "name": "discover-1ece81c95b",
+            "origin": "generated",
+            "http": [
+              422,
+              500
+            ],
+            "db": [],
+            "example": {
+              "request": {
+                "method": "POST",
+                "path": "/v1/parcels",
+                "type": "text/plain",
+                "body": "synthetic"
+              },
+              "before": {
+                "name": "discover-1ece81c95b",
+                "seed": {
+                  "parcels": [
+                    {
+                      "id": 1,
+                      "zone": "west"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 422,
+                  "contentType": "application/json; charset=utf-8",
+                  "location": null,
+                  "body": {
+                    "error": "zone required"
+                  }
+                },
+                "final": {
+                  "parcels": [
+                    {
+                      "id": 1,
+                      "zone": "west"
+                    }
+                  ]
+                }
+              },
+              "after": {
+                "name": "discover-1ece81c95b",
+                "seed": {
+                  "parcels": [
+                    {
+                      "id": 1,
+                      "zone": "west"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 500,
+                  "contentType": "text/html; charset=utf-8",
+                  "location": null,
+                  "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;parcel&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /tmp/project/http/gateway.js:14:13<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at next (/app/node_modules/router/lib/route.js:163:13)<br> &nbsp; &nbsp;at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)<br> &nbsp; &nbsp;at handle (/app/node_modules/router/index.js:449:11)<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at /app/node_modules/router/index.js:309:15<br> &nbsp; &nbsp;at processParams (/app/node_modules/router/index.js:619:12)<br> &nbsp; &nbsp;at next (/app/node_modules/router/index.js:305:5)<br> &nbsp; &nbsp;at read (/app/node_modules/body-parser/lib/read.js:68:5)</pre>\n</body>\n</html>\n"
+                },
+                "final": {
+                  "parcels": [
+                    {
+                      "id": 1,
+                      "zone": "west"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "name": "discover-f21b863bf1",
+            "origin": "generated",
+            "http": [
+              422,
+              500
+            ],
+            "db": [],
+            "example": {
+              "request": {
+                "method": "POST",
+                "path": "/v1/parcels"
+              },
+              "before": {
+                "name": "discover-f21b863bf1",
+                "seed": {
+                  "parcels": [
+                    {
+                      "id": 1,
+                      "zone": "west"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 422,
+                  "contentType": "application/json; charset=utf-8",
+                  "location": null,
+                  "body": {
+                    "error": "zone required"
+                  }
+                },
+                "final": {
+                  "parcels": [
+                    {
+                      "id": 1,
+                      "zone": "west"
+                    }
+                  ]
+                }
+              },
+              "after": {
+                "name": "discover-f21b863bf1",
+                "seed": {
+                  "parcels": [
+                    {
+                      "id": 1,
+                      "zone": "west"
+                    }
+                  ]
+                },
+                "http": {
+                  "status": 500,
+                  "contentType": "text/html; charset=utf-8",
+                  "location": null,
+                  "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;parcel&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /tmp/project/http/gateway.js:14:13<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at next (/app/node_modules/router/lib/route.js:163:13)<br> &nbsp; &nbsp;at Route.dispatch (/app/node_modules/router/lib/route.js:123:3)<br> &nbsp; &nbsp;at handle (/app/node_modules/router/index.js:449:11)<br> &nbsp; &nbsp;at Layer.handleRequest (/app/node_modules/router/lib/layer.js:169:33)<br> &nbsp; &nbsp;at /app/node_modules/router/index.js:309:15<br> &nbsp; &nbsp;at processParams (/app/node_modules/router/index.js:619:12)<br> &nbsp; &nbsp;at next (/app/node_modules/router/index.js:305:5)<br> &nbsp; &nbsp;at read (/app/node_modules/body-parser/lib/read.js:68:5)</pre>\n</body>\n</html>\n"
+                },
+                "final": {
+                  "parcels": [
+                    {
+                      "id": 1,
+                      "zone": "west"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "ms": 4342,
+        "wallWithSetupMs": 30831
+      },
+      {
+        "method": "Gemini",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "build": "pass",
+            "tests": "pass",
+            "security": "integrity passed",
+            "probes": "7/7",
+            "diffs": [],
+            "verdict": "PASS",
+            "patchHash": "85a396bf344bc4430696b84ff5f8246ee0a55ceb451a8f29a64e571a4e6eac17"
+          }
+        ],
+        "calls": [
+          {
+            "role": "planner",
+            "model": "gemini-3.5-flash-lite",
+            "guide": "https://expressjs.com/en/guide/migrating-5/",
+            "inputTokens": 519,
+            "outputTokens": 128,
+            "totalTokens": 647,
+            "ms": 1111
+          },
+          {
+            "role": "patch",
+            "model": "gemini-3.5-flash-lite",
+            "guide": "https://expressjs.com/en/guide/migrating-5/",
+            "inputTokens": 660,
+            "outputTokens": 127,
+            "totalTokens": 787,
+            "ms": 744
+          }
+        ],
+        "cost": null,
+        "build": "pass",
+        "tests": "pass",
+        "probes": "7/7",
+        "security": "integrity passed",
+        "model": "gemini-3.5-flash-lite",
+        "n": 1,
+        "diffs": [],
+        "patchHash": "85a396bf344bc4430696b84ff5f8246ee0a55ceb451a8f29a64e571a4e6eac17",
+        "ms": 7174,
+        "wallWithSetupMs": 33663
+      }
+    ],
+    "targetImage": "sha256:79206cee9ce28818e048188bc82e6e643f60d759c9fa4bb524e434f02f0ad8d3",
+    "targetLock": "55e5a733c6103a808b2ed29e37beb2a63f15b8efb12e9d700461d137d75a0b16",
+    "setupMs": 26489,
+    "control": {
+      "method": "Rules control",
+      "verdict": "PASS",
+      "attempts": [],
+      "calls": [],
+      "cost": null,
+      "build": "pass",
+      "tests": "pass",
+      "probes": "7/7",
+      "security": "integrity passed",
+      "diffs": [],
+      "patchHash": "85a396bf344bc4430696b84ff5f8246ee0a55ceb451a8f29a64e571a4e6eac17",
+      "ms": 5375
+    },
+    "totalMs": 44870,
+    "previous": {
+      "reason": "Infrastructure or provider error",
+      "cells": [
+        {
+          "method": "Bump",
+          "verdict": "REJECT",
+          "attempts": [],
+          "calls": [],
+          "cost": null,
+          "build": "pass",
+          "tests": "failed",
+          "probes": "not reached",
+          "security": "integrity passed",
+          "diffs": [],
+          "ms": 1877
+        },
+        {
+          "method": "Codemod",
+          "verdict": "REJECT",
+          "attempts": [],
+          "calls": [],
+          "cost": null,
+          "build": "pass",
+          "tests": "pass",
+          "probes": "4/7",
+          "security": "integrity passed",
+          "recipe": {
+            "cli": "codemod 2.2.1",
+            "versions": [
+              "v5-migration-recipe/1.1.0--a27844ee4f7b591234228a6e6008da1323012db7c101759fba174a1d3b89afbb",
+              "back-redirect-deprecated/1.0.0--718726e9c952714b7ea4f118c96bac16eb03a331655261cdda877611597c5acc",
+              "explicit-request-params/1.0.0--0eb535e7c682757ad2a361fc8cf204877b6c2b05288541a73086da08b3d464e4",
+              "pluralize-method-names/1.0.0--852623eb685d0354635c6e219f3ec33587b53120de4b5b8a0161784503e7305b",
+              "status-send-order/1.0.0--7655f18b1d1a9cd70f1b03ec9dd18a13e6f56c17a772ee448a2cb2f3a93b2947",
+              "redirect-arg-order/1.0.0--1a615adbe44b91e5a84541ea3b5c0a67b907eada3f0dba8eb73388f656b81c58",
+              "camelcase-sendfile/1.0.0--0fbc4baf2ab09ea4a7e773b31d94556f85741ae717d3bc263f292ff5e50939a8",
+              "route-del-to-delete/1.0.0--8a6188e2592cac51621a8ab0907fff70075d48a05e8ccc5ed27d9d2bb66be53d",
+              "static-dotfiles/1.0.0--03ec6bb2f410b7f0356199d885421284c12ba44e97b55916674f0204a3148780",
+              "static-mime/1.0.0--d7c1739c0629c0e601ef1953264d3816a0e77e97ae0f6e8bbb18a1dadd5bb8f3",
+              "sendfile-options/1.0.0--af1cbd21dd40b3960aad1a864574728039131cfc6140333e817c5f9fe245d6db"
+            ],
+            "changed": [
+              "http/gateway.js",
+              "package.json"
+            ]
+          },
+          "diffs": [
+            {
+              "name": "discover-1f43b6b21a",
+              "origin": "generated",
+              "http": [
+                201,
+                422
+              ],
+              "db": [
+                "final"
+              ]
+            },
+            {
+              "name": "discover-1ece81c95b",
+              "origin": "generated",
+              "http": [
+                422,
+                500
+              ],
+              "db": []
+            },
+            {
+              "name": "discover-f21b863bf1",
+              "origin": "generated",
+              "http": [
+                422,
+                500
+              ],
+              "db": []
+            }
+          ],
+          "ms": 7357
+        },
+        {
+          "method": "Gemini",
+          "verdict": "ERROR",
+          "attempts": [],
+          "calls": [
+            {
+              "role": "planner",
+              "model": "gemini-3.5-flash-lite",
+              "guide": "https://expressjs.com/en/guide/migrating-5/",
+              "inputTokens": 519,
+              "outputTokens": 152,
+              "totalTokens": 671,
+              "ms": 1687
+            }
+          ],
+          "cost": null,
+          "build": "not reached",
+          "tests": "not reached",
+          "probes": "not reached",
+          "security": "not reached",
+          "model": "gemini-3.5-flash-lite",
+          "reason": "Provider HTTP 503",
+          "ms": 2531
+        }
+      ],
+      "totalMs": 51068
+    }
+  }
+]

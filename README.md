@@ -1,5 +1,7 @@
 # Upgradence
 
+[Three-repository evaluation and reproduction](EVALUATION.md) · [Open the dashboard and select Benchmark](https://upgradence-dashboard.vercel.app/examples)
+
 [Run the public dashboard](https://upgradence-dashboard.vercel.app) · [Shop draft](https://github.com/Jabarii-dev/upgradence-demo-shop/pull/1) · [Reading-list draft](https://github.com/Jabarii-dev/upgradence/pull/1)
 
 Upgradence checks Express 4 to 5 migrations against original tests and independently observed HTTP and SQLite behavior. [Connect GitHub](https://upgradence-dashboard.vercel.app/connect) to run the migration in temporary Vercel sandboxes on a selected personal public repository. Review the evidence and explicitly authorize a draft. See the [workspace guide](dashboard/README.md) or [try the demos](https://upgradence-dashboard.vercel.app/examples). The CLI and read-only Actions workflow use Docker and a separate operator publisher.
