@@ -1,3 +1,4 @@
+import {indexRoutes} from './routes.mjs'
 import {profile,inspect} from './shared/compat.mjs'
 import {changes} from './shared/rules.mjs'
 import {createHash} from 'node:crypto'
@@ -26,36 +27,48 @@ export function discover(files,root,supplied){
   const keys=unique([...text.matchAll(/process\.env\.(\w+_(?:FILE|PATH|DB))\b/g)].map(m=>m[1]))
   const tables=unique([...text.matchAll(/\bCREATE TABLE (?:IF NOT EXISTS )?(\w+)/gi)].map(m=>m[1]))
   const routes=[]
+  const index=indexRoutes(modules)
   for(const [file,code] of modules){
-    const calls=[...code.matchAll(/^\s*\w+\.(get|post|put|patch|delete|del)\(\s*['"](\/[\w/:-]*)['"]/gm)]
+    const calls=index.calls.get(file)??[...code.matchAll(/^\s*\w+\.(get|post|put|patch|delete|del)\(\s*['"](\/[\w/:-]*)['"]/gm)]
     for(const [i,m] of calls.entries()){
       const path=m[2],method=m[1]==='del'?'DELETE':m[1].toUpperCase()
-      const body=code.slice(m.index,calls[i+1]?.index)
+      const body=code.slice(m.index,m.end??calls[i+1]?.index)
       const object=body.match(/const\s*\{\s*(\w+)\s*\}\s*=\s*\w+\.body/)?.[1]
       const fields=object?unique([...body.matchAll(/(\w+)\??\.(\w+)/g)].filter(x=>x[1]===object).map(x=>x[2])):[]
       const query=body.match(/\b\w+\.query\.(\w+)/)?.[1]
-      const refs=group=>group.filter(([,s])=>s.includes(path.split('/:')[0])).map(([n])=>n)
-      routes.push({file,method,path,line:code.slice(0,m.index+m[0].indexOf(m[1]+'(')).split('\n').length,object,fields,query,tests:refs(tests),docs:refs(docs)})
+      const refs=group=>group.filter(([,s])=>path!=='/'&&s.includes(path.split('/:')[0])).map(([n])=>n)
+      routes.push({file,method,path,volatile:/new Date\(|Date\.now\(|Math\.random\(|uuidv4\(/.test(body),line:code.slice(0,m.index+m[0].indexOf(m[1]+'(')).split('\n').length,object,fields,query,tests:refs(tests),docs:refs(docs)})
     }
   }
-  const unknowns=[]
+  if(!pkg.dependencies?.express)index.errors.push('Select an npm backend with Express 4 in dependencies.')
+  if(!routes.length)index.errors.push('No supported literal Express routes found. Use a direct app or CommonJS router mount.')
+  if(/\b(?:fetch|axios)\s*\(\s*['"]https?:\/\/(?!localhost[:/]|127\.0\.0\.1[:/])/.test(text))index.errors.push('Direct external HTTP calls are unsupported. Choose an offline application.')
+  const unknowns=[...index.errors]
+  const noSites=!sources.length
+  if(noSites&&routes.length){
+    sources.push(index.parser?.file??routes[0].file)
+    unknowns.push('Test the dependency upgrade first.'+(index.parser?' A missing-body regression can trigger a reviewed JSON middleware repair.':''))
+  }
+  if(!Object.hasOwn(pkg.scripts??{},'build')&&entry)commands.build='node --check '+entry+' (no build script)'
+  if(routes.some(r=>r.volatile))unknowns.push('Time or randomness detected. Variable responses must pass repeat capture to qualify.')
   if(sources.length!==1)unknowns.push('Choose a single editable route module.')
   if(keys.length!==1||!tables.length||!/\bINSERT\b/i.test(text))unknowns.push('Confirm the SQLite file variable, startup seed and reset.')
   if(!entry||(!files.has(entry)&&!modules.some(([n])=>n.endsWith('/'+entry.split('/').at(-1).replace(/\.js$/,'.ts')))))unknowns.push('Confirm the compiled entry point.')
   if(/jwt|authorization|passport/i.test(text))unknowns.push('Supply synthetic authentication and approved cases. No credentials inferred.')
   if(routes.some(r=>r.method!=='GET'))unknowns.push('Only explicitly approved synthetic writes may run. Destructive routes require manual cases.')
   if(/https?:\/\/(?!127\.0\.0\.1|localhost)|\b(?:axios|fetch)\s*\(/.test(text))unknowns.push('External service references require review. Runtime egress is blocked.')
-  const reads=routes.filter(r=>r.method==='GET'&&!r.path.includes(':')&&r.tests.length)
+  const reads=routes.filter(r=>r.method==='GET'&&!r.volatile&&!r.path.includes(':')&&r.tests.length&&tests.some(([,s])=>s.split(/\btest\s*\(/).some(t=>(t.includes(r.path+'"')||t.includes(r.path+"'"))&&/\.status\s*,\s*200|\.status\).toBe\(200|await fetch\(url\)\)\.json/.test(t))))
   const okStatus=tests.some(([,s])=>/\.status\s*,\s*200|\.status\).toBe\(200|await fetch\(url\)\)\.json/.test(s))
   if(okStatus)unknowns.push("Review the suggested GET status against the original tests before capture.")
   const candidate={root,source:sources.length===1?sources[0]:undefined,entry,database:keys.length===1?keys[0]:undefined,tables,
     cases:okStatus?reads.slice(0,4).map((r,i)=>({name:'read-'+(i+1),request:{method:'GET',path:r.path},expected:200})):[]}
+  if(!candidate.cases.length&&!supplied)unknowns.push('Add at least one deterministic request and its expected HTTP status in the profile editor.')
   const parsed=profile.safeParse(supplied??candidate)
   let valid=false
-  if(parsed.success)try{inspect(parsed.data,files);valid=true}catch{unknowns.push('Review npm scripts, pinned dependencies, tests and source patterns.')}
+  if(parsed.success)try{inspect(parsed.data,files);valid=!index.errors.length}catch(e){unknowns.push(e.message)}
   if(!parsed.success)unknowns.push('Complete the profile before execution.')
   const provenance=Object.fromEntries(Object.keys(candidate).map(k=>[k,supplied?'supplied':'inferred']))
-  return {root,commands,express:pkg.dependencies?.express,lockVersion:lock.lockfileVersion,manifest:'package.json',lock:'package-lock.json',
+  return {root,commands,excluded:[...(files.excluded??[])].sort((a,b)=>a.name.localeCompare(b.name)),parser:index.parser,locked:lock.packages?.['node_modules/express']?.version,errors:index.errors,express:pkg.dependencies?.express,lockVersion:lock.lockfileVersion,manifest:'package.json',lock:'package-lock.json',
     sources,entry,tests:tests.map(([n])=>n),docs:docs.map(([n])=>n),routes,tables,keys,unknowns,valid,provenance,
     confidence:{manifest:'direct',routes:'static literals only',reset:'requires two matching captures',auth:'manual only'},candidate}
 }
@@ -91,6 +104,7 @@ export function propose(report,p,allowWrites=false){
       continue
     }
     if(path.includes(':')){reject('write','Unresolved parameter');continue}
+    if(!object&&route.tests.length){add('empty');add('unparsed text',{body:'synthetic',type:'text/plain'});continue}
     if(!object||!fields.length||fields.length>6||[object,...fields].some(k=>/constructor|prototype|__proto__|password|token|secret/i.test(k))){reject('body','Unknown or sensitive shape');continue}
     const values=fields.map(key=>[key,/id$|qty|count|amount/i.test(key)?1:'sample'])
     const form=values.map(([k,v])=>object+'['+k+']='+v).join('&')
@@ -129,7 +143,9 @@ export async function protect(files,p,revision,observe,allowWrites=false,inferre
     observations.push(row)
   }
   const frozen=profile.parse({...p,cases})
-  const coverage=report.routes.map(({method,path})=>({method,path,count:cases.filter(c=>c.request.method===method&&path.split('/').length===c.request.path.split('?')[0].split('/').length&&path.split('/').every((part,i)=>part.startsWith(':')||part===c.request.path.split('?')[0].split('/')[i])).length}))
+  // Prefer the first matching handler so a literal does not double count as a parameter.
+  const matches=cases.map(c=>report.routes.find(({method,path})=>c.request.method===method&&path.split('/').length===c.request.path.split('?')[0].split('/').length&&path.split('/').every((part,i)=>part.startsWith(':')||part===c.request.path.split('?')[0].split('/')[i])))
+  const coverage=report.routes.map(r=>({method:r.method,path:r.path,count:matches.filter(x=>x===r).length}))
   const data={revision,manifest:manifest(files),profile:frozen,observations,report,coverage,accepted,rejected,captures:2,reset:'Fresh SQLite file and process per request. Identical seed. Reads and errors preserve state.'}
   const bytes=JSON.stringify(data),hash=digest(bytes)
   return Object.freeze({bytes,hash,open:(input=bytes)=>{

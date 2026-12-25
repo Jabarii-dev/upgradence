@@ -1,16 +1,18 @@
+import semver from 'semver'
 import {protect,digest,discover} from './discovery.mjs'
 import {Sandbox} from '@vercel/sandbox'
 import harness from './shared/harness.json' with {type:'json'}
 import {Blocked,CheckFailed,repair} from './repair.mjs'
 import {createHash} from 'node:crypto'
-import {profile,inspect} from './shared/compat.mjs'
+import {profile,inspect,checkUpgrade} from './shared/compat.mjs'
 
 
 export {Blocked}
 export const hash=s=>createHash('sha256').update(s).digest('hex')
 export function validate(p,files){
   p=profile.parse(p)
-  const plan=inspect(p,files)
+  let plan
+  try{plan=inspect(p,files)}catch(e){throw new Blocked(e.message)}
   const pkg=JSON.parse(files.get('package.json'))
   const lock=JSON.parse(files.get('package-lock.json'))
   if(Object.keys(lock.packages).length>800||pkg.overrides||pkg.bundleDependencies)throw new Blocked('Unsupported dependency graph')
@@ -19,16 +21,18 @@ export function validate(p,files){
     if(!/^node_modules\//.test(name)||!/^https:\/\/registry\.npmjs\.org\//.test(item.resolved)||!item.integrity)throw new Blocked('Only integrity-locked npm registry packages are accepted.')
   }
   for(const group of [pkg.dependencies,pkg.devDependencies,pkg.optionalDependencies])
-    for(const version of Object.values(group||{}))if(!/^[~^]?\d+\.\d+\.\d+([+-][.\w-]+)?$/.test(version))throw new Blocked('Use npm registry semver dependencies.')
+    for(const version of Object.values(group||{}))if(typeof version!=='string'||!semver.validRange(version))throw new Blocked('Use npm registry semver dependencies.')
   if(Object.keys(pkg.scripts).some(key=>/^(pre|post)(test|build|install)$/.test(key)))throw new Blocked('Lifecycle hooks outside the reviewed commands are unsupported.')
   if(!files.has(p.entry)&&![...files.keys()].some(file=>file.endsWith('/'+p.entry.split('/').at(-1).replace(/\.js$/,'.ts'))))throw new Blocked('Entry point is missing. Review the compiled start path.')
   const report=discover(files,p.root,p)
-  if(!report.routes.some(r=>r.file===p.source)||!files.has(p.entry)&&!p.entry.endsWith('.js'))throw new Blocked('Select a module with direct Express routes and a Node entry point.')
+  if(report.errors.length)throw new Blocked(report.errors.join(' '))
+  if(!report.routes.length||(!report.routes.some(r=>r.file===p.source)&&report.parser?.file!==p.source)||!files.has(p.entry)&&!p.entry.endsWith('.js'))throw new Blocked('Select a module with direct Express routes and a Node entry point.')
   if(!report.keys.includes(p.database)||p.tables.some(t=>!report.tables.includes(t)))throw new Blocked('Confirm SQLite environment variable and literal CREATE TABLE statements.')
   if(p.cases.some(c=>!report.routes.some(r=>r.method===c.request.method&&r.path.split('/').length===c.request.path.split('?')[0].split('/').length&&r.path.split('/').every((part,i)=>part.startsWith(':')||part===c.request.path.split('?')[0].split('/')[i]))))throw new Blocked('A case points outside detected Express routes.')
   if(p.cases.some(c=>/\.\.|%2e|%2f|%5c|^\/\//i.test(c.request.path)||c.request.body?.length>8192||c.request.user&&!p.testJwt))throw new Blocked('Unsafe path, oversized body or missing synthetic auth.')
   if([...files.values()].some(text=>/-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[a-zA-Z0-9]{30,}|AIza[\w-]{35}|AKIA[A-Z0-9]{16}/.test(text)))throw new Blocked('Remove potential credentials from this app before running.')
-  if([pkg.scripts.build,pkg.scripts.test].some(cmd=>/[;&|\x60<>$]|\b(curl|wget|npx|powershell|eval)\b/.test(cmd)))throw new Blocked('Use a simple offline build and test command.')
+  if([pkg.scripts.build,pkg.scripts.test].some(cmd=>/[\r\n;&|\x60<>$]|\b(curl|wget|npx|powershell|eval)\b/.test(cmd)))throw new Blocked('Use a simple offline build and test command.')
+  if(!plan.edits.length&&report.parser?.file===p.source)plan.parser=report.parser
   return plan
 }
 async function evaluate(files,p,upgrade){
@@ -52,16 +56,16 @@ async function evaluate(files,p,upgrade){
     step='staging the locked manifest'
     await write(manifests)
     const flags=['--ignore-scripts','--no-audit','--no-fund','--fetch-retries=1']
-    if(upgrade){
+    if(upgrade&&JSON.parse(files.get('package-lock.json')).packages['node_modules/express'].version!=='5.3.0'){
       await run('resolving Express 5','npm',['install','--package-lock-only',...flags])
       const lock=(await user.readFileToBuffer({path:'package-lock.json'})).toString()
       if(JSON.parse(lock).packages['node_modules/express'].version!=='5.3.0'||lock.length>500000)throw new Blocked('Unexpected target lock.')
+      try{checkUpgrade(JSON.parse(files.get('package-lock.json')),JSON.parse(lock))}catch(e){throw new Blocked(e.message)}
       files.set('package-lock.json',lock)
     }
     await run('installing locked packages','npm',['ci',...flags])
     const native=JSON.parse(files.get('package-lock.json')).packages['node_modules/better-sqlite3']
     if(native){
-      if(native.integrity!=='sha512-dq9AtApgg5PGFtBzPFSBl3HZQjHok5gaQCM6zh2Yk0aSmDCs1CbnVI8/HgASQkNKsWFpseIO9beg5xxpYhbIfA=='||native.version!=='12.11.1'||native.resolved!=='https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-12.11.1.tgz')throw new Blocked('Unsupported SQLite binary version.')
       await vm.updateNetworkPolicy({allow:['github.com','release-assets.githubusercontent.com','objects.githubusercontent.com']})
       await run('preparing SQLite','npm',['rebuild','better-sqlite3'])
     }
@@ -70,7 +74,8 @@ async function evaluate(files,p,upgrade){
     await write([...files.keys()].filter(path=>!manifests.includes(path)))
     await vm.writeFiles([{path:'profile.json',content:JSON.stringify(p)},{path:'observer.cjs',content:harness.probe}])
     await user.writeFiles([{path:'.upg-launch.cjs',content:harness.worker}])
-    await run('building','npm',['run','build'])
+    if(JSON.parse(files.get('package.json')).scripts.build)await run('building','npm',['run','build'])
+    else await run('building','node',['--check',p.entry])
     await run('running original tests','npm',['test'])
     await run('preparing database files','mkdir',['/tmp/state'])
     step='starting the application'
@@ -103,9 +108,11 @@ export async function migrate(files,p,mode='rules',revision,runner=evaluate,infe
     return capture.observations
   },true,inferred).catch(e=>{
     if(e instanceof Blocked)throw e
+    if(/^Protected case failed:/.test(e.message))throw new Blocked('Baseline could not be frozen. '+e.message+' Review expected statuses and reset settings.')
     throw new Blocked('Baseline could not be frozen. Check expected statuses, repeatability and database resets.')
   })
   const frozen=vault.open()
+  let targetLock
   const guarded=async (input,config,upgrade)=>{
     const original=vault.open()
     if(digest(config)!==digest(original.profile))throw new Blocked('Protected profile changed.')
@@ -116,7 +123,13 @@ export async function migrate(files,p,mode='rules',revision,runner=evaluate,infe
         throw new Blocked('Protected repository file changed.')
     }
     verify()
-    const candidate=await runner(input,original.profile,true)
+    if(targetLock)input.set('package-lock.json',targetLock)
+    let candidate
+    try{candidate=await runner(input,original.profile,true)}finally{
+      if(!targetLock&&input.get('package-lock.json')!==files.get('package-lock.json'))targetLock=input.get('package-lock.json')
+    }
+    if(targetLock&&targetLock!==input.get('package-lock.json'))throw new Blocked('Candidate lock changed between attempts.')
+    targetLock=input.get('package-lock.json')
     verify()
     vault.open()
     return candidate

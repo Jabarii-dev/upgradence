@@ -3,7 +3,7 @@ import {resolve} from 'node:path'
 import {randomUUID} from 'node:crypto'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import type {Profile} from './compat.mts'
+import {checkRegistry,checkUpgrade,type Profile} from './compat.mts'
 
 function docker(args:string[],timeout=180000,allow=false){
   const result=spawnSync('docker',args,{encoding:'utf8',timeout,windowsHide:true,maxBuffer:4000000})
@@ -15,6 +15,7 @@ export const limits=['--read-only','--user','1000:1000','--cap-drop','ALL','--se
   '--cpus','2','--memory','1536m','--pids-limit','320','--tmpfs','/tmp:rw,size=192m,mode=1777','-e','HOME=/tmp']
 const mount=(path:string,to:string)=>['--mount','type=bind,source='+resolve(path)+',target='+to+',readonly']
 export function dependencies(dir:string){
+  checkRegistry(JSON.parse(readFileSync(dir+'/package-lock.json','utf8')))
   const deps=dir+'-deps'
   mkdirSync(deps)
   for(const f of ['package.json','package-lock.json'])writeFileSync(deps+'/'+f,readFileSync(dir+'/'+f))
@@ -32,13 +33,16 @@ export function upgrade(dir:string){
     'node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63',
     'sh','-ec','cd /tmp; cp input/package*.json .; npm install --package-lock-only --ignore-scripts --no-fund --no-audit --silent; cat package-lock.json'])
   const lock=JSON.parse(result.stdout)
+  checkUpgrade(JSON.parse(readFileSync(dir+'/package-lock.json','utf8')),lock)
   assert.equal(lock.packages['node_modules/express'].version,'5.3.0')
   writeFileSync(dir+'/package-lock.json',result.stdout)
 }
 export function evaluate(image:string,dir:string,p:Profile,profileFile:string){
   const id='upg-'+randomUUID()
   const base=[...limits,'--network','none',...mount(dir,'/input')]
-  const boot='mkdir /tmp/project; cd /tmp/project; cp -R /input/. .; ln -s /app/node_modules node_modules; npm run build'
+  const syntax=!Object.hasOwn(JSON.parse(readFileSync(dir+'/package.json','utf8')).scripts,'build')
+  if(syntax)assert.match(p.entry,/^[\w][\w./-]*\.[cm]?js$/)
+  const boot='mkdir /tmp/project; cd /tmp/project; cp -R /input/. .; ln -s /app/node_modules node_modules; '+(syntax?'node --check '+p.entry:'npm run build')
   const clean=(...args:string[])=>spawnSync('docker',args,{timeout:15000,windowsHide:true})
   try{
     const checks=docker(['run','--rm','--name',id+'-tests',...base,image,'sh','-ec',boot+' || exit 41; npm test || exit 42'],180000,true)

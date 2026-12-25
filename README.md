@@ -1,5 +1,7 @@
 # Upgradence
 
+[Independent fourth-repository review and local reproduction](INDEPENDENT-REVIEW.md)
+
 [Three-repository evaluation and reproduction](EVALUATION.md) · [Open the dashboard and select Benchmark](https://upgradence-dashboard.vercel.app/examples)
 
 [Run the public dashboard](https://upgradence-dashboard.vercel.app) · [Shop draft](https://github.com/Jabarii-dev/upgradence-demo-shop/pull/1) · [Reading-list draft](https://github.com/Jabarii-dev/upgradence/pull/1)

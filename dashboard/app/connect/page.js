@@ -30,7 +30,7 @@ export default function Connect(){
    try{await fn()}catch(e){warn(e instanceof SyntaxError?'Enter a valid JSON profile.':e.message)}finally{wait('')}
  }
  function reset(){setInferred(false);accept(false);optIn(false);review(null);check(null);sign('');done('');warn('')}
- function select(name){reset();show(null);choose(name);edit(name.endsWith('/upgradence-demo-shop')?json(shop.p):'')}
+ function select(name){reset();show(null);choose(name);edit('')}
  useEffect(()=>{task('Checking GitHub connection',async()=>{
    const s=await api('status')
    set(s)
@@ -66,14 +66,14 @@ export default function Connect(){
  {checked&&<><Badge value="PASS" label="Compatible"/><strong>{checked.plan.edits.length} editable lines · {checked.plan.cases} probes</strong></>}
  <hr/><h3 className="line"><I n="shield"/>Review before publishing</h3><p>Only verified changes can reach draft approval. You control branch creation. No automatic merge or deployment.</p><a href={state.install}>GitHub App settings ↗</a>
  </aside></div>
- {checked&&<section className="panel pad stack verification"><h2>Verify migration</h2><p>Run both builds, original tests and HTTP / SQLite checks in isolated sandboxes. Rules mode is the default. Keep this tab open for up to several minutes.</p>
+ {checked&&<section className="panel pad stack verification"><h2>Verify migration</h2><p>Run <code>{checked.plan.check}</code>, original tests and HTTP / SQLite checks in isolated sandboxes. Rules mode is the default. Keep this tab open for up to several minutes.</p>
  <Findings report={checked.report}/>
  <details><summary>Inspect {checked.suggested.proposals.length} proposed probes<I n="chevron"/></summary>
  <p>Generated probes supplement your {checked.plan.cases} reviewed cases. Only stable results from two isolated Express 4 captures become expectations.</p>
  {checked.suggested.proposals.map(({proposal,kind,endpoint})=><div key={proposal.name}><strong>{kind} · {endpoint}</strong><pre>{json(proposal.request)}</pre></div>)}
  {checked.suggested.rejected.map((c,i)=><p key={i}>{c.endpoint} · {c.reason}</p>)}</details>
  <label className="share"><input type="checkbox" checked={reviewed} disabled={!!busy||!!link} onChange={e=>accept(e.target.checked)}/><span>I reviewed the profile, synthetic auth, reset and proposed requests. I authorize these requests, including any writes, against disposable seeded data only.</span></label>
- {checked.gemini?<label className="share"><input type="checkbox" disabled={!!busy||!!link} checked={gemini} onChange={e=>{optIn(e.target.checked);review(null);sign('')}}/><span><strong>Use Gemini autonomous repair</strong><br/>I authorize sending <code>{checked.plan.source}</code> and limited repair diagnostics to Google Gemini for this run. Use only synthetic, secret-free code. Gemini can propose up to three patches. Each must pass independent checks.</span></label>:<p>Gemini is unavailable. Rules mode is available.</p>}
+ {!checked.plan.edits.length?<p>Dependency-only check first. No source is shared with Gemini.{checked.plan.parser&&<> If an empty or text POST changes to a server error, verify a fixed missing-body guard at <code>{checked.plan.parser.file} L{checked.plan.parser.line}</code>.</>}</p>:checked.gemini?<label className="share"><input type="checkbox" disabled={!!busy||!!link} checked={gemini} onChange={e=>{optIn(e.target.checked);review(null);sign('')}}/><span><strong>Use Gemini autonomous repair</strong><br/>I authorize sending <code>{checked.plan.source}</code> and limited repair diagnostics to Google Gemini for this run. Use only synthetic, secret-free code. Gemini can propose up to three patches. Each must pass independent checks.</span></label>:<p>Gemini is unavailable. Rules mode is available.</p>}
  <button className="primary" disabled={!reviewed||!!busy||!!link} onClick={()=>task(gemini?'Checking baseline and dependency bump, then running Gemini repair and verification…':'Running isolated baseline and candidate checks…',async()=>{review(null);sign('');const mode=gemini?'gemini':'rules';optIn(false);accept(false);review(await api('run',{...input(),reviewed,discoveryHash:checked.discoveryHash,mode,consent:gemini,sha:checked.head.sha,profileHash:checked.profileHash}))})}>{gemini?'Run Gemini repair':'Run migration'}</button></section>}
 
  {run&&<Review packet={packet} profile={input().profile}/>}

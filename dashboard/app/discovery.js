@@ -1,8 +1,10 @@
 import {I} from './workspace'
 export function Findings({report}){
  return <div className="stack findings">
- <div className="line"><I n="box"/><strong>{report.root} · Express {report.express||'unresolved'}</strong></div>
+ <div className="line"><I n="box"/><strong>{report.root} · Express {report.express||'unresolved'}{report.locked&&' / locked '+report.locked}</strong></div>
  <p>Found {report.manifest} and {report.lock} v{report.lockVersion}. Detected {report.routes.length} literal routes and {report.tests.length} test {report.tests.length===1?'file':'files'}.</p>
+ <p><strong>{report.valid?'Ready for profile review':'Configuration required'}</strong> · {report.commands.build||'Check build command'}</p>
+ {report.excluded?.map(x=><p key={x.name}>Excluded <code>{x.name}</code> · template contents omitted from execution and model input</p>)}
  <details><summary>Inspect inferred settings<I n="chevron"/></summary>
  <dl>{Object.entries({...report.commands,entry:report.entry,source:report.sources.join(', '),database:report.keys.join(', '),tables:report.tables.join(', ')}).map(([name,v])=><div key={name}><dt>{name}</dt><dd><code>{v||'Needs configuration'}</code></dd></div>)}</dl>
  {report.routes.map((r,i)=><p key={i}><code>{r.method} {r.path}</code> · {r.file} L{r.line} · {r.tests.length} matching test files</p>)}

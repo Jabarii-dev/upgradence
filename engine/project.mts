@@ -4,7 +4,7 @@ import {dirname,resolve} from 'node:path'
 import {randomUUID,createHash} from 'node:crypto'
 import {parseEnv} from 'node:util'
 import assert from 'node:assert/strict'
-import {profile,inspect} from './compat.mts'
+import {profile,inspect,stagePath} from './compat.mts'
 import {apply,Rejected} from './policy.mts'
 import {dependencies,evaluate,upgrade} from './project-docker.mts'
 import {differences} from '../verification/compare.mts'
@@ -21,7 +21,8 @@ for(const line of git('ls-tree','-r',commit,'--',p.root).trim().split('\n')){
   const [meta,full]=line.split('\t')
   if(!full||!full.startsWith(prefix)||!meta.startsWith('100644 '))throw Error('Unsupported path or file mode '+full)
   const file=full.slice(prefix.length)
-  if(!/^[\w./-]+$/.test(file)||/(^|\/)(\.env|\.npmrc|node_modules|\.git|dist)(\/|$|\.)|\.(pem|key|sqlite)$/i.test(file))throw Error('Unsafe input '+file)
+  if(!stagePath(file,'100644',Number(git('cat-file','-s',commit+':'+full)))){console.log('Excluded template',file);continue}
+  if(git('show',commit+':'+full).includes('\0'))throw Error('Binary file: '+file)
   files.set(file,git('show',commit+':'+full))
 }
 const plan=inspect(p,files)
@@ -40,7 +41,7 @@ const put=(name:string,value:string)=>{
 const save=(name:string,value:unknown)=>put(name,JSON.stringify(value,null,2)+'\n')
 const manifest=Object.fromEntries([...files].map(([name,data])=>[name,sha(data)]))
 const source=files.get(p.source)!
-const paths=['package.json','package-lock.json',p.source]
+const paths=['package.json','package-lock.json',...(plan.edits.length?[p.source]:[])]
 function check(stage:string,allowed:string[]){
   for(const [file,hash] of Object.entries(manifest))if(!allowed.includes(file))
     assert.equal(sha(readFileSync(root+'/'+stage+'/'+file,'utf8')),hash,file)
@@ -64,7 +65,7 @@ async function run(){
   for(const [name,value] of files)put('target/'+name,value)
   upgrade(root+'/target')
   const targetImage=dependencies(root+'/target')
-  const agent=mode==='gemini'?(await import('./agents.mts')).agents(parseEnv(readFileSync('.env','utf8')).GEMINI_API_KEY!,source,record,p.source):null
+  const agent=mode==='gemini'&&plan.edits.length?(await import('./agents.mts')).agents(parseEnv(readFileSync('.env','utf8')).GEMINI_API_KEY!,source,record,p.source):null
   const strategy=agent?await agent.plan(evaluate(targetImage,root+'/target',p,root+'/profile.json').log.slice(-2600)):plan
   save('plan.json',strategy)
   let feedback=''
@@ -74,7 +75,7 @@ async function run(){
     save('proposal-'+i+'.json',proposal)
     try{
       assert.equal(proposal.file,p.source)
-      const patched=apply(source,proposal)
+      const patched=plan.edits.length?apply(source,proposal):source
       const stage='attempt-'+i
       for(const [name] of files)put(stage+'/'+name,name===p.source?patched:readFileSync(root+'/target/'+name,'utf8'))
       move('VERIFY',{hash:sha(patched)})

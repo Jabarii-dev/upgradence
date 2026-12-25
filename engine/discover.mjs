@@ -1,9 +1,10 @@
+import {stagePath} from '../dashboard/lib/shared/compat.mjs'
 import {execFileSync} from 'node:child_process'
 import {roots,discover,propose,manifest} from '../dashboard/lib/discovery.mjs'
 import {validate,Blocked} from '../dashboard/lib/sandbox.mjs'
 import {TextDecoder} from 'node:util'
 
-function inspectCheckout(repo,selected){
+export function inspectCheckout(repo,selected){
  const git=(...args)=>execFileSync('git',['-C',repo,...args],{maxBuffer:2_000_000,timeout:15000,stdio:['ignore','pipe','ignore']})
  const revision=git('rev-parse','--verify','HEAD^{commit}').toString().trim()
  const entries=git('ls-tree','-r','-l','-z',revision).toString().split('\0').filter(Boolean).map(line=>{
@@ -20,15 +21,16 @@ function inspectCheckout(repo,selected){
  const app=entries.filter(e=>e.name.startsWith(prefix))
  if(app.length>60||app.reduce((n,e)=>n+e.size,0)>1200000)throw new Blocked('Selected package exceeds hosted file limits.')
  const files=new Map()
+ files.excluded=[]
  for(const entry of app){
    const path=entry.name.slice(prefix.length)
-   if(entry.mode!=='100644'||entry.type!=='blob'||entry.size>500000||!/^[\w./-]+$/.test(path)||/(^|\/)(\.env|\.npmrc|\.git|\.ssh|node_modules|dist|\.upg-launch.cjs)(\/|$|\.)|\.(pem|key|sqlite)$/i.test(path))throw new Blocked('Unsupported path, file mode or size.')
+   try{if(!stagePath(path,entry.mode,entry.size)){files.excluded.push({name:path,oid:entry.oid});continue}}catch(e){throw new Blocked(e.message)}
    const data=git('cat-file','blob',entry.oid)
-   if(data.includes(0))throw new Blocked('Binary file found.')
+   if(data.includes(0))throw new Blocked('Binary file: '+path+'')
    files.set(path,new TextDecoder('utf8',{fatal:true,ignoreBOM:true}).decode(data))
  }
  const report=discover(files,root)
- if(!report.valid)return {revision,root,status:'needs configuration',unknowns:report.unknowns}
+ if(!report.valid)return {revision,root,status:'needs configuration',unknowns:report.unknowns,excluded:files.excluded}
  validate(report.candidate,files)
  return {revision,status:'review required',report,manifest:manifest(files),suggested:propose(report,report.candidate,true)}
 }

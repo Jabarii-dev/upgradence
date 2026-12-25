@@ -22,6 +22,7 @@ function differences(cases){
 export async function repair(files,p,plan,mode,evaluate,makeAgents=agents){
   const started=Date.now(),deadline=started+245000
   const source=files.get(p.source)
+  if(!plan.edits.length)mode='dependency-only'
   if(mode==='gemini'&&(Buffer.byteLength(source)>32000||plan.edits.length>40))
     throw new Blocked('Gemini supports up to 32 KB of source and 40 editable lines.')
   const pkg=JSON.parse(files.get('package.json'))
@@ -35,8 +36,40 @@ export async function repair(files,p,plan,mode,evaluate,makeAgents=agents){
   let agent,feedback=''
   const finish=(verdict,cases=[],next=new Map(),ms=0)=>({
     verdict,cases,ms:[before.ms,ms],trace:{...trace,elapsedMs:Date.now()-started},
-    files:next.size?Object.fromEntries([p.source,'package.json','package-lock.json'].map(f=>[f,next.get(f)])):{}
+    files:next.size?Object.fromEntries([...(next.get(p.source)!==source?[p.source]:[]),'package.json','package-lock.json'].map(f=>[f,next.get(f)])):{}
   })
+  if(mode==='dependency-only'){
+    // No model input or arbitrary edits. A single static Express JSON parser
+    // may gain one fixed post-parser guard after a demonstrated regression.
+    for(let n=1;n<=2;n++){
+      const next=new Map(base), start=Date.now()
+      const attempt={number:n,edits:[]}
+      trace.attempts.push(attempt)
+      if(n===2){
+        const {offset,line}=plan.parser
+        if(source[offset]!==')')throw new Blocked('JSON parser location changed.')
+        const guard=', (req, _res, next) => { if (req.body === undefined) req.body = {}; next(); }'
+        next.set(p.source,source.slice(0,offset)+guard+source.slice(offset))
+        attempt.edits.push({line,insert:guard})
+        trace.mode='body-compatibility'
+      }
+      let after
+      try{after=await evaluate(next,p,true)}catch(e){
+        if(!(e instanceof CheckFailed))throw e
+        Object.assign(attempt,{verdict:'REJECT',diagnostic:e.message,ms:Date.now()-start})
+        return finish('REJECT')
+      }
+      const cases=compare(before,after)
+      const diagnostic=differences(cases)
+      Object.assign(attempt,{verdict:diagnostic?'REJECT':'PASS',diagnostic,ms:Date.now()-start})
+      if(!diagnostic||n===2||!plan.parser||!cases.some(({before,after},i)=>{
+        const r=p.cases[i].request
+        return r.method==='POST'&&(!r.body||r.type==='text/plain')&&before.http.status<500&&after.http.status===500
+      }))return finish(attempt.verdict,cases,next,after.ms)
+      attempt.diffs=cases.filter(c=>!c.match)
+      if(Date.now()+20000>=deadline)throw new Blocked('Insufficient time to verify the body guard.')
+    }
+  }
   if(mode==='gemini'){
     trace.model=modelId
     const start=Date.now()
@@ -65,7 +98,7 @@ export async function repair(files,p,plan,mode,evaluate,makeAgents=agents){
       const proposal=agent?await ask(()=>agent.patch(trace.plan,feedback)):{file:p.source,edits:plan.edits}
       const parsed=proposalFor(p.source).safeParse(proposal)
       if(!parsed.success)throw new Rejected('Invalid patch format or source path.')
-      next.set(p.source,apply(source,parsed.data))
+      if(plan.edits.length)next.set(p.source,apply(source,parsed.data))
       attempt.edits=parsed.data.edits
       if(Date.now()+20000>=deadline)throw new Blocked('Insufficient verification time. No draft authorized.')
       const after=await evaluate(next,p,true)
