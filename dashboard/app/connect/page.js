@@ -18,6 +18,7 @@ export default function Connect(){
  const [state,set]=useState(null),[repo,choose]=useState(''),[profile,edit]=useState(''),[checked,check]=useState(null)
  const [packet,review]=useState(null),[confirm,sign]=useState(''),[link,done]=useState(''),[busy,wait]=useState(''),[error,warn]=useState('')
  const [gemini,optIn]=useState(false)
+ const [summary,summarize]=useState(null)
  const [scan,show]=useState(null),[reviewed,accept]=useState(false)
  function inspect(root){
    reset()
@@ -30,7 +31,7 @@ export default function Connect(){
    try{await fn()}catch(e){warn(e instanceof SyntaxError?'Enter a valid JSON profile.':e.message)}finally{wait('')}
  }
  function reset(){setInferred(false);accept(false);optIn(false);review(null);check(null);sign('');done('');warn('')}
- function select(name){reset();show(null);choose(name);edit('')}
+ function select(name){reset();show(null);summarize(null);choose(name);edit('')}
  useEffect(()=>{task('Checking GitHub connection',async()=>{
    const s=await api('status')
    set(s)
@@ -52,6 +53,14 @@ export default function Connect(){
  {state.repos.length===0?<><p>Install Upgradence on a public repository you own, then refresh this page.</p><div className="actions"><a className="btn primary" href={state.install}>Choose repositories on GitHub ↗</a><a href="/connect">Refresh</a></div></>:
  <fieldset disabled={!!busy} className="stack">
  <div className="repoRow"><label>GitHub repository<select value={repo} onChange={e=>select(e.target.value)}>{state.repos.map(r=><option key={r.id}>{r.name}</option>)}</select></label><a href="/connect">Refresh</a></div>
+ <button onClick={()=>{reset();show(null);summarize(null);task('Checking repository paths',async()=>summarize(await api('inventory',{repo})))}}>Check repository structure</button>
+ <p>Works across stacks using file names only. No file contents, execution or AI calls.</p>
+ {summary&&<section className="stack findings" aria-live="polite"><strong>Repository check · {summary.sha.slice(0,8)}</strong>
+ <p>{summary.detected.join(' · ')||'No recognized stack markers'}</p>
+ <dl>{summary.checks.map(([label,found])=><div key={label}><dt>{label}</dt><dd>{found?'Detected':'Not detected'}</dd></div>)}</dl>
+ <p>{summary.message}</p>
+ {summary.count>0&&<p>{summary.count} npm locations · {summary.roots.join(', ')}{summary.count>12?' …':''}</p>}
+ <small>File names provide hints only. Tests and builds have not run.</small></section>}
  <button onClick={()=>inspect()}><I n="pulse"/>Discover repository</button>
  {scan?.packages&&<><p>Multiple npm packages found. Choose the backend to inspect.</p><div className="actions">{scan.packages.map(root=><button key={root} onClick={()=>inspect(root)}>{root}</button>)}</div></>}
  {scan?.report&&<><Findings report={scan.report}/><button onClick={()=>{reset();setInferred(true);edit(json(scan.report.candidate))}}>Load inferred profile for review</button><p>Loading replaces the editor contents. Keep your curated cases for broader coverage. Complete any missing fields before checking compatibility.</p></>}

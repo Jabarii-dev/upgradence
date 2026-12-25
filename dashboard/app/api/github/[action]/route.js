@@ -1,3 +1,4 @@
+import {inventory} from '../../../../lib/inventory.mjs'
 import {isDeepStrictEqual} from 'node:util'
 import {discover,propose} from '../../../../lib/discovery.mjs'
 import {repairMode} from '../../../../lib/repair.mjs'
@@ -62,8 +63,9 @@ async function route(req,{params}){
  requireOK(req.method==='POST','POST required.')
  const input=await req.json()
  if(action==='approve')return json(await approve(gh,session,input.review,input.ticket,input.confirm))
- requireOK(['scan','check','run'].includes(action),'Unsupported action.')
+ requireOK(['inventory','scan','check','run'].includes(action),'Unsupported action.')
  const head=await authorize(gh,session.uid,input.repo)
+ if(action==='inventory')return json({...inventory(await gh('/repos/'+head.repo+'/git/trees/'+head.tree+'?recursive=1')),sha:head.sha})
  if(action==='scan')return json(await scan(gh,head,input.root))
  const {files,p,plan,prefix}=await checkout(gh,head,input.profile)
  const inferred=input.inferred===true
