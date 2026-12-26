@@ -1,0 +1,489 @@
+{
+  "fixture": "fixtures/modular-catalog",
+  "environment": "Real Vercel Sandbox invoked locally; live Gemini 3.5 Flash-Lite",
+  "revision": "local-snapshot-sha256:77f2113106b46248588acfb0b473e247e49d70cdc7303294fd1e01b8e178e051",
+  "verdict": "PASS",
+  "hash": "e069af5b9a5a82bd6fbe79a09fb4f2c23891d66bd775b67447dd60f525406b9e",
+  "cases": [
+    {
+      "name": "read-1",
+      "match": true,
+      "before": {
+        "name": "read-1",
+        "seed": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "paged": false,
+            "items": [
+              {
+                "id": 1,
+                "name": "Notebook"
+              },
+              {
+                "id": 2,
+                "name": "Marker"
+              }
+            ]
+          }
+        },
+        "final": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        }
+      },
+      "after": {
+        "name": "read-1",
+        "seed": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "paged": false,
+            "items": [
+              {
+                "id": 1,
+                "name": "Notebook"
+              },
+              {
+                "id": 2,
+                "name": "Marker"
+              }
+            ]
+          }
+        },
+        "final": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "read-2",
+      "match": true,
+      "before": {
+        "name": "read-2",
+        "seed": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "filtered": false,
+            "count": 2
+          }
+        },
+        "final": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        }
+      },
+      "after": {
+        "name": "read-2",
+        "seed": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "filtered": false,
+            "count": 2
+          }
+        },
+        "final": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "discover-95eeaaffb5",
+      "match": true,
+      "before": {
+        "name": "discover-95eeaaffb5",
+        "seed": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "paged": true,
+            "items": []
+          }
+        },
+        "final": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        }
+      },
+      "after": {
+        "name": "discover-95eeaaffb5",
+        "seed": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "paged": true,
+            "items": []
+          }
+        },
+        "final": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "discover-ba3d2a139d",
+      "match": true,
+      "before": {
+        "name": "discover-ba3d2a139d",
+        "seed": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "filtered": false,
+            "count": 2
+          }
+        },
+        "final": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        }
+      },
+      "after": {
+        "name": "discover-ba3d2a139d",
+        "seed": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        },
+        "http": {
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "location": null,
+          "body": {
+            "filtered": false,
+            "count": 2
+          }
+        },
+        "final": {
+          "products": [
+            {
+              "id": 1,
+              "name": "Notebook"
+            },
+            {
+              "id": 2,
+              "name": "Marker"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "requests": [
+    {
+      "name": "read-1",
+      "expected": 200,
+      "request": {
+        "method": "GET",
+        "path": "/catalog"
+      }
+    },
+    {
+      "name": "read-2",
+      "expected": 200,
+      "request": {
+        "method": "GET",
+        "path": "/inventory"
+      }
+    },
+    {
+      "name": "discover-95eeaaffb5",
+      "expected": 200,
+      "request": {
+        "method": "GET",
+        "path": "/catalog?limit=0"
+      }
+    },
+    {
+      "name": "discover-ba3d2a139d",
+      "expected": 200,
+      "request": {
+        "method": "GET",
+        "path": "/inventory?limit=0"
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "count": 2
+    },
+    {
+      "method": "GET",
+      "path": "/inventory",
+      "count": 2
+    }
+  ],
+  "trace": {
+    "mode": "gemini",
+    "baselineMs": 35016,
+    "attempts": [
+      {
+        "number": 1,
+        "stage": "dependency-only",
+        "edits": [],
+        "verdict": "REJECT",
+        "diagnostic": "Original tests failed. Error category: is not a function.",
+        "ms": 17563
+      },
+      {
+        "number": 2,
+        "stage": "gemini",
+        "edits": [
+          {
+            "id": 1,
+            "replacement": "Object.hasOwn(req.query, 'KEY1')"
+          },
+          {
+            "id": 2,
+            "replacement": "Object.hasOwn(req.query, 'KEY1')"
+          }
+        ],
+        "verdict": "PASS",
+        "diagnostic": "",
+        "ms": 21882
+      }
+    ],
+    "calls": [
+      {
+        "role": "planner",
+        "model": "gemini-3.5-flash-lite",
+        "guide": "https://expressjs.com/en/guide/migrating-5/",
+        "inputTokens": 340,
+        "outputTokens": 130,
+        "totalTokens": 470,
+        "ms": 4910
+      },
+      {
+        "role": "patch",
+        "model": "gemini-3.5-flash-lite",
+        "guide": "https://expressjs.com/en/guide/migrating-5/",
+        "inputTokens": 488,
+        "outputTokens": 45,
+        "totalTokens": 533,
+        "ms": 948
+      }
+    ],
+    "fallback": {
+      "consent": true,
+      "escalated": true,
+      "proposals": 1,
+      "sharedSites": [
+        {
+          "id": 1,
+          "module": 1,
+          "line": 4,
+          "kind": "request",
+          "excerpt": "req.query.hasOwnProperty('KEY1')"
+        },
+        {
+          "id": 2,
+          "module": 2,
+          "line": 4,
+          "kind": "request",
+          "excerpt": "req.query.hasOwnProperty('KEY1')"
+        }
+      ],
+      "modules": [
+        {
+          "module": 1,
+          "file": "routes/catalog.js"
+        },
+        {
+          "module": 2,
+          "file": "routes/inventory.js"
+        }
+      ],
+      "trigger": "Original tests failed. Error category: is not a function.",
+      "reason": "Gemini repair independently verified."
+    },
+    "model": "gemini-3.5-flash-lite",
+    "plan": {
+      "findings": [
+        {
+          "id": 1,
+          "issue": "req.query is a simple object without inherited methods like hasOwnProperty in Express 5",
+          "intent": "Replace with Object.hasOwn(req.query, 'KEY1')"
+        },
+        {
+          "id": 2,
+          "issue": "req.query is a simple object without inherited methods like hasOwnProperty in Express 5",
+          "intent": "Replace with Object.hasOwn(req.query, 'KEY1')"
+        }
+      ]
+    },
+    "elapsedMs": 83461,
+    "changedFiles": [
+      "routes/catalog.js",
+      "routes/inventory.js"
+    ]
+  },
+  "changedFiles": [
+    "routes/catalog.js",
+    "routes/inventory.js",
+    "package.json",
+    "package-lock.json"
+  ],
+  "baselineCaptures": 2,
+  "limitations": "Synthetic two-route fixture; covers only frozen requests and original tests. No publish."
+}

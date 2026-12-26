@@ -65,3 +65,10 @@ test('automatic catalog profile and frozen check path support model-written requ
     assert.ok(!JSON.stringify(result.trace).includes('user data'))
   }finally{if(key===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=key}
 })
+
+test('nested try handlers contribute masked excerpts without crossing shadowed scopes',()=>{
+ const code="const express=require('express'); const router=express.Router(); router.get('/', (req,res,next)=>{try { const {status}=req.query; return res.json({ok:true}); } catch(e){ next(e); }}); module.exports=router"
+ assert.deepEqual(handlerSites(code).map(s=>s.excerpt),['req.query'])
+ const shadow="const express=require('express'); const router=express.Router(); router.get('/', (req,res)=>{try { const req=other; const v=req.query; } catch(e){} }); module.exports=router"
+ assert.deepEqual(handlerSites(shadow),[])
+})

@@ -1,0 +1,16 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+test('catalog and inventory preserve explicit query keys',async t=>{
+  const server=require('./server').listen(0,'127.0.0.1')
+  t.after(()=>server.close())
+  await require('node:events').once(server,'listening')
+  const base='http://127.0.0.1:'+server.address().port
+  const catalog=await fetch(base+'/catalog')
+  assert.equal(catalog.status,200)
+  assert.deepEqual(await catalog.json(),{paged:false,items:[{id:1,name:'Notebook'},{id:2,name:'Marker'}]})
+  assert.deepEqual(await fetch(base+'/catalog?limit=1').then(r=>r.json()),{paged:true,items:[{id:1,name:'Notebook'}]})
+  const inventory=await fetch(base+'/inventory')
+  assert.equal(inventory.status,200)
+  assert.deepEqual(await inventory.json(),{filtered:false,count:2})
+  assert.deepEqual(await fetch(base+'/inventory?item=one').then(r=>r.json()),{filtered:true,count:0})
+})

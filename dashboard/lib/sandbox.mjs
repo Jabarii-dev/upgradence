@@ -2,7 +2,7 @@ import semver from 'semver'
 import {protect,digest,discover} from './discovery.mjs'
 import {Sandbox} from '@vercel/sandbox'
 import harness from './shared/harness.json' with {type:'json'}
-import {Blocked,CheckFailed,repair} from './repair.mjs'
+import {Blocked,CheckFailed,repair,previewFiles} from './repair.mjs'
 import {createHash} from 'node:crypto'
 import {profile,inspect,checkUpgrade} from './shared/compat.mjs'
 
@@ -33,6 +33,7 @@ export function validate(p,files){
   if([...files.values()].some(text=>/-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[a-zA-Z0-9]{30,}|AIza[\w-]{35}|AKIA[A-Z0-9]{16}/.test(text)))throw new Blocked('Remove potential credentials from this app before running.')
   if([pkg.scripts.build,pkg.scripts.test].some(cmd=>/[\r\n;&|\x60<>$]|\b(curl|wget|npx|powershell|eval)\b/.test(cmd)))throw new Blocked('Use a simple offline build and test command.')
   if(!plan.edits.length&&report.parser?.file===p.source)plan.parser=report.parser
+  plan.routeFiles=[...new Set(report.routes.map(r=>r.file))].sort()
   return plan
 }
 async function evaluate(files,p,upgrade){
@@ -109,6 +110,8 @@ async function evaluate(files,p,upgrade){
 export async function migrate(files,p,mode='rules',revision,runner=evaluate,inferred=false){
   const started=Date.now()
   const plan=validate(p,files)
+  const approved=mode==='fallback'?previewFiles(files,plan):{}
+  const permitted=new Set([p.source,'package.json','package-lock.json',...(approved.modules??[]).map(m=>m.file)])
   const timings=[]
   const vault=await protect(files,p,revision,async draft=>{
     const capture=await runner(new Map(files),draft,false)
@@ -125,7 +128,6 @@ export async function migrate(files,p,mode='rules',revision,runner=evaluate,infe
     const original=vault.open()
     if(digest(config)!==digest(original.profile))throw new Blocked('Protected profile changed.')
     if(!upgrade)return {observations:original.observations,ms:timings.reduce((a,b)=>a+b,0)}
-    const permitted=new Set([config.source,'package.json','package-lock.json'])
     const verify=()=>{
       if(input.size!==files.size||[...files].some(([name,text])=>!input.has(name)||!permitted.has(name)&&input.get(name)!==text))
         throw new Blocked('Protected repository file changed.')
@@ -133,7 +135,7 @@ export async function migrate(files,p,mode='rules',revision,runner=evaluate,infe
     verify()
     if(targetLock)input.set('package-lock.json',targetLock)
     let candidate,failure
-    const source=input.get(config.source),pkg=input.get("package.json")
+    const snapshot=new Map([...permitted].filter(f=>f!=='package-lock.json').map(f=>[f,input.get(f)]))
     try{candidate=await runner(input,original.profile,true)}catch(e){failure=e}finally{
       if(!targetLock&&input.get('package-lock.json')!==files.get('package-lock.json'))targetLock=input.get('package-lock.json')
     }
@@ -141,7 +143,7 @@ export async function migrate(files,p,mode='rules',revision,runner=evaluate,infe
     targetLock=input.get('package-lock.json')
     verify()
     vault.open()
-    if(source!==input.get(config.source)||pkg!==input.get("package.json"))throw new Blocked("Candidate source or manifest changed.")
+    if([...snapshot].some(([f,text])=>input.get(f)!==text))throw new Blocked("Candidate source or manifest changed.")
     if(failure)throw failure
     return candidate
   }

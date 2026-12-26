@@ -63,12 +63,36 @@ export function handlerSites(source){
         const site=requestSite(n,req)||(allowResponse&&responseSite(n,res,source))
         if(site)sites.push({...site,line:n.loc.start.line,start:n.start,end:n.end})
       }
-      if(fn.body.type!=='BlockStatement')add(fn.body,true)
-      else for(const s of fn.body.body){
+      // Inspect statements in common try/if/block handlers without crossing
+      // a nested function or a scope that binds the request/response names.
+      const shadows=n=>{
+        if(!n||typeof n!=='object')return false
+        if(Array.isArray(n))return n.some(shadows)
+        const binding=n.type==='VariableDeclarator'?n.id:
+          ['FunctionDeclaration','ClassDeclaration'].includes(n.type)?n.id:
+          n.type==='CatchClause'?n.param:null
+        const hasName=b=>b&&typeof b==='object'&&(b.type==='Identifier'&&[req,res].includes(b.name)||Object.values(b).some(v=>typeof v==='object'&&hasName(v)))
+        if(binding&&hasName(binding))return true
+        if(['ArrowFunctionExpression','FunctionExpression','FunctionDeclaration','ClassExpression','ClassDeclaration'].includes(n.type))return false
+        return Object.entries(n).some(([k,v])=>k!=='loc'&&typeof v==='object'&&shadows(v))
+      }
+      function visit(s){
+        if(!s)return
+        if(s.type==='BlockStatement'){
+          if(!shadows(s))for(const item of s.body)visit(item)
+          return
+        }
         if(s.type==='VariableDeclaration'&&s.kind==='const')for(const d of s.declarations)add(d.init)
-        if(s.type==='IfStatement')add(s.test)
+        if(s.type==='IfStatement'){
+          add(s.test)
+          visit(s.consequent)
+          visit(s.alternate)
+        }
+        if(s.type==='TryStatement')visit(s.block) // catch/finally remain excluded
         if(s.type==='ReturnStatement'||s.type==='ExpressionStatement')add(s.argument??s.expression,true)
       }
+      if(fn.body.type!=='BlockStatement')add(fn.body,true)
+      else if(!shadows(fn.body))for(const s of fn.body.body)visit(s)
     }
   }
   return sites

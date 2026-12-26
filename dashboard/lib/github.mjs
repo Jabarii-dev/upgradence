@@ -97,7 +97,10 @@ export async function approve(gh,session,review,ticket,confirm){
   const path='/repos/'+head.repo
   const branch='upgradence/express-5-'+review.id
   const tree=Object.entries(review.files).map(([file,content])=>({mode:'100644',type:'blob',path:review.prefix+file,content}))
-  requireOK(tree.length===(review.trace?.mode==='dependency-only'?2:3)&&Object.hasOwn(review.files,'package.json')&&Object.hasOwn(review.files,'package-lock.json')&&tree.every(t=>!t.path.startsWith('.github/')&&!t.path.includes('/.github/')),'Unexpected publication paths.')
+  const changes=Object.keys(review.files).filter(name=>!['package.json','package-lock.json'].includes(name))
+  const expected=review.trace?.changedFiles
+  const routeFiles=new Set([...(review.discovery?.report?.routes??[]).map(r=>r.file),review.discovery?.report?.parser?.file])
+  requireOK(Array.isArray(expected)&&expected.length===changes.length&&new Set(expected).size===expected.length&&changes.every(name=>expected.includes(name)&&routeFiles.has(name)&&/^(?:[\w-]+\/)*[\w.-]+\.(?:c?js|ts)$/.test(name)&&!/(^|[./_-])(?:tests?|spec|config|__tests__)([./_-]|$)/i.test(name))&&changes.length<=7&&Object.hasOwn(review.files,'package.json')&&Object.hasOwn(review.files,'package-lock.json')&&tree.every(t=>!t.path.startsWith('.github/')&&!t.path.includes('/.github/')),'Unexpected publication paths.')
   const created=await gh(path+'/git/trees',{base_tree:head.tree,tree})
   const commit=await gh(path+'/git/commits',{message:'Migrate Express to 5.3.0 with verified behavior',tree:created.sha,parents:[head.sha]})
   const ref=await gh(path+'/commits/'+encodeURIComponent(head.branch))

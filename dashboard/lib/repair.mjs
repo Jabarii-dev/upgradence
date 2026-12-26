@@ -2,7 +2,7 @@ import {isDeepStrictEqual as equal} from 'node:util'
 import {modelId} from './shared/agents.mjs'
 import {apply,Rejected} from './shared/policy.mjs'
 import {provider} from './fallback.mjs'
-import {eligibility,handlerSites,excerpts,applyPatch} from './express-edits.mjs'
+import {eligibility,handlerSites,excerpts,applyPatch,patchSchema} from './express-edits.mjs'
 
 export function preview(source,plan){
   if(plan.edits.length)source=apply(source,{file:plan.source,edits:plan.edits})
@@ -15,6 +15,55 @@ export function preview(source,plan){
   return {shared}
 }
 
+// Only selected and statically detected route modules can contribute excerpts.
+// Repository paths and AST bindings stay on the host; Gemini sees opaque IDs.
+export function fallbackBundle(files,plan){
+  const names=[...new Set([plan.source,...(plan.routeFiles??[])])].filter(Boolean)
+  const originals=new Map(),sites=[],modules=[]
+  for(const file of names){
+    let code=files.get(file)
+    if(typeof code!=='string')continue
+    const edits=file===plan.source?plan.edits:[]
+    if(edits.length)code=apply(code,{file,edits})
+    if(eligibility(code,file,edits))continue
+    const local=handlerSites(code)
+    if(!local.length)continue
+    const module=modules.length+1
+    modules.push({module,file})
+    originals.set(file,code)
+    for(const [i,site] of local.entries())sites.push({id:sites.length+1,module,file,local:i+1,site})
+  }
+  const primary=files.get(plan.source)
+  if(!sites.length)return {reason:typeof primary==='string'&&(eligibility(primary,plan.source,plan.edits)||'No supported handler expressions in detected route modules.')||'No supported handler expressions in detected route modules.'}
+  const shared=sites.map(({id,module,site:{line,kind,excerpt}})=>({id,...(plan.routeFiles?{module}:{}),line,kind,excerpt}))
+  if(modules.length>6||sites.length+plan.edits.length>40||Buffer.byteLength(JSON.stringify(shared))>4096)
+    return {reason:'Handler excerpts exceed the sharing budget.'}
+  return {shared,modules,sites,originals}
+}
+export function previewFiles(files,plan){
+  const {shared,modules,reason}=fallbackBundle(files,plan)
+  return reason?{reason}:{shared,modules}
+}
+export function applyMultiPatch(bundle,proposal){
+  const parsed=patchSchema.safeParse(proposal)
+  if(!parsed.success)throw new Rejected('Invalid multi-file expression proposal.')
+  const seen=new Set(),groups=new Map()
+  for(const {id,replacement} of parsed.data.edits){
+    const site=bundle.sites.find(x=>x.id===id)
+    if(!site||seen.has(id))throw new Rejected('Unknown or duplicate reviewed excerpt.')
+    seen.add(id)
+    const group=groups.get(site.file)??[]
+    group.push({id:site.local,replacement})
+    groups.set(site.file,group)
+  }
+  // Build the complete candidate in memory. Verify every expression before execution.
+  const changed=new Map()
+  for(const [file,edits] of groups){
+    const code=bundle.originals.get(file)
+    changed.set(file,applyPatch(code,handlerSites(code),{edits}))
+  }
+  return changed
+}
 export class Blocked extends Error {}
 export class CheckFailed extends Blocked {
   constructor(message,excerpt=''){
@@ -23,7 +72,7 @@ export class CheckFailed extends Blocked {
   }
 }
 export function repairMode(input){
-  if(input.mode!==undefined||input.consent===true&&input.disclosure!=='express-excerpts-v1')throw new Blocked('Refresh the dashboard to review fallback consent.')
+  if(input.mode!==undefined||input.consent===true&&input.disclosure!=='express-excerpts-v2')throw new Blocked('Refresh the dashboard to review fallback consent.')
   return input.consent===true?'fallback':'rules'
 }
 function compare(before,after){
@@ -46,12 +95,14 @@ export async function repair(files,p,plan,mode,evaluate,makeAgents=provider,dead
     throw new Blocked('Baseline failed the expected statuses or deterministic seed check.')
   const fallback={consent:mode==='fallback',escalated:false,proposals:0}
   const trace={mode:'dependency-only',baselineMs:before.ms,attempts:[],calls:[],fallback}
-  let cases=[],last,ms=0,feedback='',candidate=source
+  let cases=[],last,ms=0,feedback='',candidate=new Map([[p.source,source]])
   const finish=(verdict,reason)=>{
     fallback.reason=reason
     trace.elapsedMs=Date.now()-started
+    const changed=verdict==='PASS'?[...candidate].filter(([f,text])=>text!==files.get(f)).map(([f])=>f):[]
+    trace.changedFiles=changed
     return {verdict,cases,ms:[before.ms,ms],trace,files:verdict==='PASS'?
-      Object.fromEntries([...(candidate!==source?[p.source]:[]),'package.json','package-lock.json'].map(f=>[f,last.get(f)])):{}}
+      Object.fromEntries([...changed,'package.json','package-lock.json'].map(f=>[f,last.get(f)])):{}}
   }
   const enough=()=>Date.now()+20000<deadline
   async function verify(stage,code,edits=[]){
@@ -60,8 +111,9 @@ export async function repair(files,p,plan,mode,evaluate,makeAgents=provider,dead
     const attempt={number:trace.attempts.length+1,stage,edits}
     trace.attempts.push(attempt)
     const start=Date.now()
-    candidate=code
-    last=new Map(base).set(p.source,code)
+    candidate=code instanceof Map?new Map(code):new Map([[p.source,code]])
+    last=new Map(base)
+    for(const [file,text] of candidate)last.set(file,text)
     cases=[]
     try{
       const after=await evaluate(last,p,true)
@@ -94,14 +146,14 @@ export async function repair(files,p,plan,mode,evaluate,makeAgents=provider,dead
   if(!fallback.consent)return finish('REJECT','No per-run consent.')
   const key=process.env.GEMINI_API_KEY?.trim()
   if(!key)return finish('REJECT','Gemini API key unavailable.')
-  const reason=eligibility(candidate,p.source,plan.edits)
-  if(reason)return finish('REJECT',reason)
-  const original=candidate
-  const sites=handlerSites(original)
-  const {shared:descriptors,reason:unsupported}=preview(source,{...plan,source:p.source})
-  if(unsupported||!equal(descriptors,excerpts(sites)))return finish('REJECT',unsupported||'Reviewed excerpts changed.')
+  const bundle=fallbackBundle(files,{...plan,source:p.source})
+  if(bundle.reason)return finish('REJECT',bundle.reason)
+  const descriptors=bundle.shared
+  // Each proposal starts from the reviewed static/rules baseline.
+  const original=new Map([[p.source,plan.edits.length?apply(source,{file:p.source,edits:plan.edits}):source]])
   if(!enough())return finish('REJECT','Fallback time budget exhausted.')
   fallback.sharedSites=descriptors
+  fallback.modules=bundle.modules
   const agent=makeAgents(key,descriptors,call=>trace.calls.push(call),deadline-20000)
   trace.model=modelId
   fallback.escalated=true
@@ -122,17 +174,18 @@ export async function repair(files,p,plan,mode,evaluate,makeAgents=provider,dead
     if(!proposal)return finish('REJECT',fallback.error)
     fallback.proposals++
     let patched
-    try{patched=applyPatch(original,sites,proposal)}catch(e){
+    try{patched=new Map([...original,...applyMultiPatch(bundle,proposal)])}catch(e){
       if(!(e instanceof Rejected))throw e
       return finish('REJECT','Proposal violated handler expression policy. No code executed or further requests made.')
     }
     prior=proposal.edits
-    if(seen.has(patched)){
+    const signature=JSON.stringify([...patched].sort(([a],[b])=>a.localeCompare(b)))
+    if(seen.has(signature)){
       feedback='Duplicate patch. Write a different safe expression. '+fallback.trigger
       trace.attempts.push({number:trace.attempts.length+1,stage:'gemini',verdict:'SKIPPED',diagnostic:feedback,ms:0})
       continue
     }
-    seen.add(patched)
+    seen.add(signature)
     if(!enough())return finish('REJECT','Fallback time budget exhausted.')
     if(await verify('gemini',patched,proposal.edits))return finish('PASS','Gemini repair independently verified.')
   }

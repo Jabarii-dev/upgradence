@@ -20,7 +20,7 @@ process.env.GEMINI_API_KEY='test'
 test('only boolean consent opts in, obsolete manual modes fail closed',()=>{
   for(const consent of [false,'true',undefined,1])assert.equal(repairMode({consent}),'rules')
   assert.throws(()=>repairMode({consent:true}),Blocked)
-  assert.equal(repairMode({consent:true,disclosure:'express-excerpts-v1'}),'fallback')
+  assert.equal(repairMode({consent:true,disclosure:'express-excerpts-v2'}),'fallback')
   assert.throws(()=>repairMode({mode:'gemini',consent:true}),Blocked)
 })
 test('dependency success and successful deterministic repair skip Gemini even with consent',async()=>{

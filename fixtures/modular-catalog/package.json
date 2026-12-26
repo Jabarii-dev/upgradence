@@ -1,0 +1,12 @@
+{
+  "name": "catalog-search",
+  "version": "1.0.0",
+  "dependencies": {
+    "express": "4.22.3"
+  },
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

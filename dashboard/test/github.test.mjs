@@ -7,7 +7,7 @@ const session={sid:random(),uid:17}
 const repo='alice/demo'
 const details={owner:{id:17},full_name:repo,private:false,default_branch:'main',id:3,permissions:{push:true}}
 const head={repo,id:3,branch:'main',sha:'a'.repeat(40),tree:'b'.repeat(40)}
-const review={id:'test',head,prefix:'',files:{'app.js':'test','package.json':'{}','package-lock.json':'{}'},cases:[],verdict:'PASS'}
+const review={id:'test',head,prefix:'',files:{'app.js':'test','package.json':'{}','package-lock.json':'{}'},cases:[],verdict:'PASS',trace:{mode:'rules',changedFiles:['app.js']},discovery:{report:{routes:[{file:'app.js'}]}}}
 const ticket=await seal({...session,digest:hash(JSON.stringify(review))},'review',600)
 function mock(writes=[],sha=head.sha){
  return async (path,body)=>{
@@ -46,4 +46,17 @@ test('authorized publication creates a branch and draft without modifying main',
  assert.equal(writes[2].body.ref,'refs/heads/upgradence/express-5-test')
  assert.equal(writes[3].body.base,'main')
  assert.equal(writes[3].body.draft,true)
+})
+
+test('approved multi-file publication uses exactly verified route files; tests remain protected',async()=>{
+ const writes=[]
+ const multi={...review,files:{...review.files,'routes/items.js':'verified'},trace:{mode:'gemini',model:'test',fallback:{proposals:1},changedFiles:['app.js','routes/items.js']},discovery:{report:{routes:[{file:'app.js'},{file:'routes/items.js'}]}}}
+ const grant=await seal({...session,digest:hash(JSON.stringify(multi))},'review',600)
+ assert((await approve(mock(writes),session,multi,grant,repo)).draft)
+ assert.deepEqual(writes[0].body.tree.map(x=>x.path),['app.js','package.json','package-lock.json','routes/items.js'])
+ const denied={...multi,files:{...multi.files,'tests/app.test.js':'changed'},trace:{...multi.trace,changedFiles:[...multi.trace.changedFiles,'tests/app.test.js']},discovery:{report:{routes:[...multi.discovery.report.routes,{file:'tests/app.test.js'}]}}}
+ const bad=await seal({...session,digest:hash(JSON.stringify(denied))},'review',600)
+ const rejected=[]
+ await assert.rejects(approve(mock(rejected),session,denied,bad,repo),/Unexpected publication paths/)
+ assert.equal(rejected.length,0)
 })
