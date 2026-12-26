@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Blocked,CheckFailed,repair,repairMode} from '../lib/repair.mjs'
 import {changes} from '../lib/shared/rules.mjs'
-import {responseSites} from '../lib/fallback.mjs'
+import {handlerSites} from '../lib/express-edits.mjs'
 
 const source=`const express=require('express')
 const app=express()
@@ -13,13 +13,14 @@ const files=new Map([['app.js',source],['package.json','{"dependencies":{"expres
 const p={source:'app.js',cases:[{expected:200,request:{method:'GET'}}]}
 const plan={edits:changes(source)}
 const mock=(value=1)=>({observations:[{seed:[],http:{status:200},rows:[value]}],ms:5})
-const valid={edits:[{id:1,action:'sendStatus'},{id:2,action:'chainStatus'}]}
+const valid={edits:[{id:1,replacement:'res.sendStatus(404)'},{id:2,replacement:'res.status(202).json(PAYLOAD)'}]}
 const noAI=()=>assert.fail('unexpected provider call')
 const failed=async(f,c,upgrade)=>mock(upgrade?2:1)
 process.env.GEMINI_API_KEY='test'
 test('only boolean consent opts in, obsolete manual modes fail closed',()=>{
   for(const consent of [false,'true',undefined,1])assert.equal(repairMode({consent}),'rules')
-  assert.equal(repairMode({consent:true}),'fallback')
+  assert.throws(()=>repairMode({consent:true}),Blocked)
+  assert.equal(repairMode({consent:true,disclosure:'express-excerpts-v1'}),'fallback')
   assert.throws(()=>repairMode({mode:'gemini',consent:true}),Blocked)
 })
 test('dependency success and successful deterministic repair skip Gemini even with consent',async()=>{
@@ -44,7 +45,7 @@ test('failed rules without consent or configured API never invoke provider',asyn
     assert.deepEqual(b.files,{})
   }finally{process.env.GEMINI_API_KEY='test'}
 })
-test('test failure triggers planning with abstract sites, then SQLite feedback and independent recheck',async()=>{
+test('test failure triggers planning with masked expressions, then SQLite feedback and independent recheck',async()=>{
   let calls=0,proposals=0
   const evaluate=async f=>{
     calls++
@@ -57,7 +58,7 @@ test('test failure triggers planning with abstract sites, then SQLite feedback a
     return mock(calls===4?2:1)
   }
   const agent=(key,sites)=>{
-    assert.deepEqual(sites,[{id:1,kind:'send(number)',line:4},{id:2,kind:'json(body, status)',line:5}])
+    assert.deepEqual(sites,[{id:1,kind:'response',line:4,excerpt:'res.send(404)'},{id:2,kind:'response',line:5,excerpt:'res.json(PAYLOAD, 202)'}])
     return {plan:log=>{assert.equal(log,'Original tests failed.');return valid},patch:(_,log)=>{
       if(++proposals===1)return {edits:valid.edits.slice(0,1)}
       assert.match(log,/SQLite/)
@@ -85,7 +86,7 @@ test('baseline, invalid rule, infra, unsafe source and expired budget cannot cal
   await assert.rejects(repair(files,p,plan,'fallback',failed,noAI,0),/Insufficient time/)
   const unsafe=new Map(files).set('app.js',source+"\nconst password='fake'")
   assert.match((await repair(unsafe,p,plan,'fallback',failed,noAI)).trace.fallback.reason,/policy/)
-  assert.deepEqual(responseSites("const fake='res.send(404)'"),[])
+  assert.deepEqual(handlerSites("const fake='res.send(404)'"),[])
 })
 test('provider error and wrong-site proposals are terminal and sanitized',async()=>{
   for(const agent of [()=>({plan(){throw Error('private detail')}}),()=>({plan:()=>valid,patch:()=>({edits:[{id:9,action:'sendStatus'}]})})]){

@@ -2,7 +2,22 @@
 
 The dashboard checks a protected baseline twice. It verifies the dependency-only candidate before deterministic edits. If the original tests, build or HTTP/SQLite comparisons still fail, it checks the current run's consent, server key, time remaining, source size, policy and supported edit sites. The plan and patch roles receive only numbered response shapes, line numbers and constrained diagnostics. The server constructs edits at validated syntax nodes, without model-supplied executable code. Unchecked consent means zero requests. A verified migration always stops for human review.
 
-Current fallback support covers literal JavaScript Express routes with direct response statements or returns in inline handlers. The supported forms are a numeric status send and a JSON or send call with trailing numeric status. The existing rules handle other recognized patterns first. Unrecognized edits, no remaining sites, invalid baselines, infrastructure failures and policy violations cannot trigger an unrestricted repair. There is one planner request and up to three patch requests with at most 2,048 output tokens each. Duplicate patches consume budget and skip execution. Distinct allowed candidates get fresh verification using the same target lock, original tests and frozen observations. A failed run has no publishable files.
+The earlier response-only fallback support covered literal JavaScript Express routes with direct response statements or returns in inline handlers. The supported forms are a numeric status send and a JSON or send call with trailing numeric status. The existing rules handle other recognized patterns first. Unrecognized edits, no remaining sites, invalid baselines, infrastructure failures and policy violations cannot trigger an unrestricted repair. There is one planner request and up to three patch requests with at most 2,048 output tokens each. Duplicate patches consume budget and skip execution. Distinct allowed candidates get fresh verification using the same target lock, original tests and frozen observations. A failed run has no publishable files.
+
+## Current expression-based fallback
+
+The newer repair path gives Gemini masked JavaScript handler expressions and sanitized failure categories. Rather than select preconstructed edit IDs, it diagnoses the failing request/response semantics and proposes replacement expressions. The host validates the AST, restores opaque bindings, and permits only bounded request access and response compatibility changes in one selected module. Source preview and per-run consent are required. Deterministic successes still make zero model calls. The Catalog fixture exercises Express 5 null-prototype query-object behavior (`req.query.hasOwnProperty`) using a different repair from the previous response-overload experiment. Historical stock measurements below refer to the previous implementation, not the current expression-based path.
+
+## Measured current Catalog fallback
+
+The synthetic Catalog fixture was assessed through the same Vercel Sandbox migration service from the existing local checkout. Two clean baseline captures matched. The Express 5 dependency-only candidate failed the original tests because the query object no longer exposed hasOwnProperty. Gemini diagnosed the issue. The first live run rejected a proposal outside the approved expression grammar, without executing it. After the generic planner guidance was aligned with the AST grammar (no policy changes), a second independent run generated Object.hasOwn(req.query ?? {}, 'KEY1'), restored the opaque key locally, and passed the original test suite plus both frozen HTTP/SQLite cases: GET /catalog and GET /catalog?limit=0.
+
+| Run | Verdict | Time | Reported model tokens |
+| --- | --- | ---: | ---: |
+| Initial expression proposal | REJECT (policy) | 66.888 s | 655 |
+| Revised generic planner guidance | PASS (2/2) | 70.879 s | 775 |
+
+Both runs used the same fixture snapshot and protected baseline digest. See [authentic captured evidence](evaluation/catalog-fallback.json). The successful run is a Vercel Sandbox test with live Gemini, not yet a browser-based production OAuth run. This validates two observed requests and the original tests, not all inputs. No application repository was modified or draft PR published. Dashboard tests: 40/40; local production build and TypeScript checks passed.
 
 ## Reproduce the synthetic stock API experiment
 

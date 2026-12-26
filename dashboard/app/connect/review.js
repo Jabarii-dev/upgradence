@@ -17,7 +17,7 @@ export function Review({packet,profile}){
  <p>{fallback.consent?'Authorized for this run':'Consent off'} · {fallback.reason}</p>
  {fallback.trigger&&<p>Trigger · {fallback.trigger}</p>}
  {trace.model&&<p><code>{trace.model}</code> · {fallback.proposals} / 3 proposals</p>}
- {trace.model&&<details><summary>Gemini plan and usage<I n="chevron"/></summary>{trace.calls.map((c,i)=><p key={i}>{c.role} · {c.totalTokens??'unreported'} tokens ({c.inputTokens??'—'} in / {c.outputTokens??'—'} out) {c.failed?'· failed':''} · {(c.ms/1000).toFixed(1)}s {c.failure||''}</p>)}<pre>{json(trace.plan)}</pre></details>}
+ {trace.model&&<details><summary>Gemini plan and usage<I n="chevron"/></summary>{trace.calls.map((c,i)=><p key={i}>{c.role} · {c.totalTokens??'unreported'} tokens ({c.inputTokens??'—'} in / {c.outputTokens??'—'} out) {c.failed?'· failed':''} · {(c.ms/1000).toFixed(1)}s {c.failure||''}</p>)}<pre>{json({excerpts:fallback.sharedSites,plan:trace.plan,verifiedAttempts:trace.attempts.filter(a=>a.stage==='gemini'&&a.edits).map(a=>({verdict:a.verdict,edits:a.edits}))})}</pre></details>}
  {run.discovery&&<Provenance data={run.discovery}/>}
  {cases.length>0&&<><h3>Behavior comparison</h3><Cases rows={cases} profile={run.discovery?{cases:run.discovery.requests}:profile}/><h3>Proposed file changes</h3></>}
  {Object.entries(run.files).map(([name,text])=><details key={name}><summary><I n="code"/>{run.prefix+name}<I n="chevron"/></summary><Pair diff a={run.originals[name]} b={text}/></details>)}

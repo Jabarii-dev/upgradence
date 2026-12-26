@@ -1,12 +1,29 @@
 import {isDeepStrictEqual as equal} from 'node:util'
 import {modelId} from './shared/agents.mjs'
 import {apply,Rejected} from './shared/policy.mjs'
-import {provider,eligibility,responseSites,applySelection} from './fallback.mjs'
+import {provider} from './fallback.mjs'
+import {eligibility,handlerSites,excerpts,applyPatch} from './express-edits.mjs'
+
+export function preview(source,plan){
+  if(plan.edits.length)source=apply(source,{file:plan.source,edits:plan.edits})
+  const reason=eligibility(source,plan.source,plan.edits)
+  if(reason)return {reason}
+  const sites=handlerSites(source)
+  const shared=excerpts(sites)
+  if(!sites.length)return {reason:'No supported handler expressions in this module.'}
+  if(sites.length+plan.edits.length>40||Buffer.byteLength(JSON.stringify(shared))>4096)return {reason:'Handler excerpts exceed the sharing budget.'}
+  return {shared}
+}
 
 export class Blocked extends Error {}
-export class CheckFailed extends Blocked {}
+export class CheckFailed extends Blocked {
+  constructor(message,excerpt=''){
+    super(message)
+    this.category=['is not a function','Cannot read properties of undefined','Cannot destructure','read only property','SyntaxError','TypeError','AssertionError','ERR_ASSERTION'].find(s=>excerpt.includes(s))
+  }
+}
 export function repairMode(input){
-  if(input.mode!==undefined)throw new Blocked('Refresh the dashboard to review fallback consent.')
+  if(input.mode!==undefined||input.consent===true&&input.disclosure!=='express-excerpts-v1')throw new Blocked('Refresh the dashboard to review fallback consent.')
   return input.consent===true?'fallback':'rules'
 }
 function compare(before,after){
@@ -15,7 +32,7 @@ function compare(before,after){
 }
 function differences(cases){
   return cases.flatMap(({match,before,after},i)=>match?[]:[
-    'Probe '+(i+1)+' changed '+(!equal(before.http,after.http)?'HTTP':'SQLite')
+    'Probe '+(i+1)+' changed '+(!equal(before.http,after.http)?'HTTP '+[before,after].map(x=>Number.isInteger(x.http.status)&&x.http.status>=100&&x.http.status<=599?x.http.status:'unknown').join(' to '):'SQLite')
   ]).join('. ')
 }
 export async function repair(files,p,plan,mode,evaluate,makeAgents=provider,deadline=Date.now()+235000){
@@ -54,6 +71,7 @@ export async function repair(files,p,plan,mode,evaluate,makeAgents=provider,dead
     }catch(e){
       if(!(e instanceof CheckFailed))throw e
       feedback=/build/i.test(e.message)?'Candidate build failed.':'Original tests failed.'
+      if(e.category)feedback+=' Error category: '+e.category+'.'
     }
     ms=Date.now()-start
     Object.assign(attempt,{verdict:feedback?'REJECT':'PASS',diagnostic:feedback,ms})
@@ -79,10 +97,10 @@ export async function repair(files,p,plan,mode,evaluate,makeAgents=provider,dead
   const reason=eligibility(candidate,p.source,plan.edits)
   if(reason)return finish('REJECT',reason)
   const original=candidate
-  const sites=responseSites(original)
-  if(!sites.length||sites.length+plan.edits.length>40)return finish('REJECT','No eligible response repair within the site limit.')
+  const sites=handlerSites(original)
+  const {shared:descriptors,reason:unsupported}=preview(source,{...plan,source:p.source})
+  if(unsupported||!equal(descriptors,excerpts(sites)))return finish('REJECT',unsupported||'Reviewed excerpts changed.')
   if(!enough())return finish('REJECT','Fallback time budget exhausted.')
-  const descriptors=sites.map(({kind,line},i)=>({id:i+1,kind,line}))
   fallback.sharedSites=descriptors
   const agent=makeAgents(key,descriptors,call=>trace.calls.push(call),deadline-20000)
   trace.model=modelId
@@ -97,18 +115,20 @@ export async function repair(files,p,plan,mode,evaluate,makeAgents=provider,dead
   trace.plan=await ask(()=>agent.plan(feedback))
   if(!trace.plan)return finish('REJECT',fallback.error)
   const seen=new Set()
+  let prior=[]
   for(let n=1;n<=3;n++){
     if(!enough())return finish('REJECT','Fallback time budget exhausted.')
-    const proposal=await ask(()=>agent.patch(trace.plan,feedback))
+    const proposal=await ask(()=>agent.patch(trace.plan,feedback+(prior.length?' Prior rejected expressions: '+JSON.stringify(prior):'')))
     if(!proposal)return finish('REJECT',fallback.error)
     fallback.proposals++
     let patched
-    try{patched=applySelection(original,sites,proposal)}catch(e){
+    try{patched=applyPatch(original,sites,proposal)}catch(e){
       if(!(e instanceof Rejected))throw e
-      return finish('REJECT','Proposal violated source policy. No further requests.')
+      return finish('REJECT','Proposal violated handler expression policy. No code executed or further requests made.')
     }
+    prior=proposal.edits
     if(seen.has(patched)){
-      feedback='Duplicate patch. Choose a different approved selection. '+fallback.trigger
+      feedback='Duplicate patch. Write a different safe expression. '+fallback.trigger
       trace.attempts.push({number:trace.attempts.length+1,stage:'gemini',verdict:'SKIPPED',diagnostic:feedback,ms:0})
       continue
     }

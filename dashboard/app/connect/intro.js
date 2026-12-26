@@ -45,5 +45,5 @@ export default function Intro({state,busy}){
  <span className="tile"><I n={id} size={23}/></span><div><h3>{title}</h3><p>{lang} · {data.p.cases.length} probes · SQLite</p></div><I n="arrow" size={20}/></a>)}</div>
  <Requirements/>
  <details className="info"><summary>How GitHub access and source sharing work <I n="chevron" size={14}/></summary>
- <p>Sign in with your own account. GitHub lists Jabarii-dev as the app developer. Install on selected repositories only. Contents and pull request write permissions enable draft creation after approval. Vercel sandboxes run your code. Use synthetic data only. Optional Gemini fallback requires consent for each run. Only response call patterns, line numbers and limited diagnostics are shared.</p></details></>
+ <p>Sign in with your own account. GitHub lists Jabarii-dev as the app developer. Install on selected repositories only. Contents and pull request write permissions enable draft creation after approval. Vercel sandboxes run your code. Use synthetic data only. Optional Gemini fallback requires consent for each run. Review masked JavaScript excerpts before sharing them, line numbers and limited diagnostics with Gemini.</p></details></>
 }

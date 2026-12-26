@@ -2,7 +2,7 @@ import {smart,currentScan} from '../../../../lib/smart.mjs'
 import {inventory} from '../../../../lib/inventory.mjs'
 import {isDeepStrictEqual} from 'node:util'
 import {discover,propose} from '../../../../lib/discovery.mjs'
-import {repairMode} from '../../../../lib/repair.mjs'
+import {repairMode,preview} from '../../../../lib/repair.mjs'
 import {NextResponse} from 'next/server'
 import {randomUUID} from 'node:crypto'
 import {origin,open,seal,requireOK,random,challenge,github,repositories,authorize,checkout,approve,scan} from '../../../../lib/github.mjs'
@@ -74,12 +74,14 @@ async function route(req,{params}){
  const report=discover(files,p.root,inferred?undefined:p)
  if(inferred)requireOK(report.valid&&isDeepStrictEqual(report.candidate,p),'Inferred profile changed. Discover the app again.')
  const suggested=propose(report,p,true)
- const discoveryHash=hash(JSON.stringify({inferred,suggested}))
- if(action==='check')return json({head,plan,report,suggested,discoveryHash,gemini:!!process.env.GEMINI_API_KEY?.trim(),profileHash:hash(JSON.stringify(p))})
+ const disclosure=preview(files.get(p.source),plan)
+ const discoveryHash=hash(JSON.stringify({inferred,suggested,disclosure}))
+ if(action==='check')return json({head,plan,report,suggested,disclosure,discoveryHash,gemini:!!process.env.GEMINI_API_KEY?.trim(),profileHash:hash(JSON.stringify(p))})
  requireOK(head.sha===input.sha&&input.profileHash===hash(JSON.stringify(p)),'Source or profile changed. Check compatibility again.')
  requireOK(!busy.has(session.uid)&&Date.now()-(recent.get(session.uid)||0)>60000,'Wait a minute before starting another run.')
  requireOK(input.reviewed===true&&input.discoveryHash===discoveryHash,'Review the profile and proposed probes again.')
  const mode=repairMode(input)
+ if(mode==='fallback')requireOK(!!disclosure.shared,'No eligible source excerpts. Refresh compatibility.')
  busy.add(session.uid)
  recent.set(session.uid,Date.now())
  try{

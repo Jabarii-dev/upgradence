@@ -2,7 +2,7 @@ import {execFileSync} from 'node:child_process'
 import {writeFileSync,mkdirSync,mkdtempSync,readFileSync} from 'node:fs'
 import {dirname} from 'node:path'
 import {scan,checkout} from '../dashboard/lib/github.mjs'
-import {CheckFailed} from '../dashboard/lib/repair.mjs'
+import {CheckFailed,preview} from '../dashboard/lib/repair.mjs'
 import {migrate} from '../dashboard/lib/sandbox.mjs'
 import {propose} from '../dashboard/lib/discovery.mjs'
 import {dependencies,evaluate,upgrade} from './project-docker.mts'
@@ -24,7 +24,7 @@ const {report}=await scan(gh,head)
 assert.ok(report?.valid,report?.unknowns.join(' ')||'Choose a single package')
 const {files,p,plan}=await checkout(gh,head,report.candidate)
 const suggested=propose(report,p,true)
-console.log(JSON.stringify({sha,plan,profile:p,excluded:report.excluded,review:report.unknowns,requests:suggested.proposals.map(x=>x.proposal.request)}))
+console.log(JSON.stringify({sha,plan,geminiDisclosure:preview(files.get(p.source),plan),profile:p,excluded:report.excluded,review:report.unknowns,requests:suggested.proposals.map(x=>x.proposal.request)}))
 if(!['--reviewed','--reviewed-with-gemini'].includes(approval))process.exit(0)
 mkdirSync('.runs',{recursive:true})
 const root=mkdtempSync('.runs/review-')

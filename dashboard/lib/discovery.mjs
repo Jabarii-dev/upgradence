@@ -35,7 +35,7 @@ export function discover(files,root,supplied){
       const body=code.slice(m.index,m.end??calls[i+1]?.index)
       const object=body.match(/const\s*\{\s*(\w+)\s*\}\s*=\s*\w+\.body/)?.[1]
       const fields=object?unique([...body.matchAll(/(\w+)\??\.(\w+)/g)].filter(x=>x[1]===object).map(x=>x[2])):[]
-      const query=body.match(/\b\w+\.query\.(\w+)/)?.[1]
+      const query=body.match(/\b\w+\.query\.(\w+)\b(?!\s*\()/)?.[1]
       const refs=group=>group.filter(([,s])=>path!=='/'&&s.includes(path.split('/:')[0])).map(([n])=>n)
       const nonDefaultStatus=!!m.end&&/\.status\(\s*(?!200)\d{3}|\.(?:send|json)\([^;\n]*,\s*(?!200)\d{3}\s*\)/.test(body)
       routes.push({file,method,path,nonDefaultStatus,volatile:/new Date\(|Date\.now\(|Math\.random\(|uuidv4\(/.test(body),line:code.slice(0,m.index+m[0].indexOf(m[1]+'(')).split('\n').length,object,fields,query,tests:refs(tests),docs:refs(docs)})

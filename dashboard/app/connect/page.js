@@ -110,7 +110,7 @@ function Migration({app,repo,state,sha,enqueue,active,update}){
    return {repo,profile:config,inferred,scanSha:sha}
  }
  async function submit(){
-   const body={...input(),reviewed,discoveryHash:checked.discoveryHash,consent:gemini,sha:checked.head.sha,profileHash:checked.profileHash}
+   const body={...input(),reviewed,discoveryHash:checked.discoveryHash,consent:gemini,disclosure:'express-excerpts-v1',sha:checked.head.sha,profileHash:checked.profileHash}
    review(null);sign('');optIn(false);accept(false);update(root,'Queued')
    const result=await enqueue(root,()=>{
      update(root,'Running');wait('Verifying '+root+' in isolated sandboxes')
@@ -149,7 +149,8 @@ function Migration({app,repo,state,sha,enqueue,active,update}){
  {checked.suggested.rejected.map((c,i)=><p key={i}>{c.endpoint} · {c.reason}</p>)}</details>
  <label className="share"><input type="checkbox" checked={reviewed} disabled={!!busy||!!link} onChange={e=>accept(e.target.checked)}/><span>I reviewed the profile, synthetic auth, reset and proposed requests. I authorize these requests, including any writes, against disposable seeded data only.</span></label>
  {checked.plan.parser&&<p>If an empty or text POST changes to a server error, verify a fixed missing-body guard at <code>{checked.plan.parser.file} L{checked.plan.parser.line}</code>.</p>}
- {checked.gemini?<label className="share"><input type="checkbox" disabled={!!busy||!!link} checked={gemini} onChange={e=>{optIn(e.target.checked);review(null);sign('')}}/><span><strong>Allow Gemini fallback for this run</strong><br/>Only if local rules leave an eligible failure, I authorize sharing response call patterns and line numbers from <code>{checked.plan.source}</code> and limited check diagnostics with Google Gemini. No raw source, payloads, logs or database values are sent. Up to three proposals, each subject to policy and independent verification. Leave unchecked for rules only.</span></label>:<p>Gemini unavailable. Only deterministic repairs will run.</p>}
+ {checked.gemini&&checked.disclosure?.shared&&<details><summary>Inspect {checked.disclosure.shared.length} Gemini source excerpts<I n="chevron"/></summary><pre>{json(checked.disclosure.shared)}</pre></details>}
+ {checked.gemini&&checked.disclosure?.shared?<label className="share"><input type="checkbox" disabled={!!busy||!!link} checked={gemini} onChange={e=>{optIn(e.target.checked);review(null);sign('')}}/><span><strong>Allow Gemini fallback for this run</strong><br/>If local repairs fail, I authorize sending the previewed JavaScript expressions and line numbers from <code>{checked.plan.source}</code> (up to 4 KiB per request) and check summaries including HTTP statuses to Google Gemini. Field names and payloads are masked. No raw logs or database values. One plan and up to three code proposals, each checked before execution and independently verified. Leave unchecked for rules only.</span></label>:<p>{checked.disclosure?.reason||'Gemini unavailable.'} Only deterministic repairs will run.</p>}
  <button className="primary" disabled={!reviewed||!!busy||!!link} onClick={()=>task('Queued for verification',submit)}>Run migration</button></section>}
 
  {run&&<Review packet={packet} profile={input().profile}/>}

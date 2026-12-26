@@ -48,7 +48,16 @@ async function evaluate(files,p,upgrade){
       if(r.exitCode!==0){
         if(!process.env.VERCEL) console.warn(label,r.exitCode)
         const Failure=upgrade&&['building','running original tests'].includes(label)&&[1,2].includes(r.exitCode)?CheckFailed:Blocked
-        throw new Failure(stage+' failed while '+label+' (exit '+r.exitCode+').')
+        let sample=''
+        if(Failure===CheckFailed){
+          try{
+            for await(const line of r.logs({signal:AbortSignal.timeout(1500)})){
+              sample+=line.data.slice(0,8192-sample.length)
+              if(sample.length>=8192)break
+            }
+          }catch{} // diagnostics are optional. Only a fixed error category leaves the host.
+        }
+        throw new Failure(stage+' failed while '+label+' (exit '+r.exitCode+').',sample)
       }
     }
     const manifests=['package.json','package-lock.json']
